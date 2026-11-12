@@ -23,8 +23,8 @@
 #include "01.typ"
 
 // الحلقة الثانية (عند تجهيزها)
-// #separator
-// #include "02.typ"
+#separator
+#include "02.typ"
 
 // الحلقة الثالثة (عند تجهيزها)
 // #separator

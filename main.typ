@@ -40,3 +40,7 @@
 // ==========================================
 = سورة الحديد
 #include "surahs/57-alhadid/01.typ"
+#separator
+#include "surahs/57-alhadid/02.typ"
+// #separator
+// #include "surahs/57-alhadid/03.typ"
