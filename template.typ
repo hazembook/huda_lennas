@@ -83,7 +83,7 @@
 #let quran(verse) = context {
   let bw = is-bw-state.get()
   let c = if bw { black } else { rgb("#1b5e20") }
-  text(fill: c, weight: "bold", font: ("Amiri Quran", "Amiri"))[#verse]
+  text(fill: c, weight: "bold", font: ("Amiri Quran", "Amiri"))[﴿#verse﴾]
 }
 
 #let hadith(body) = context {
