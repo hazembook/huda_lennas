@@ -168,8 +168,12 @@ def main() -> int:
                 file=sys.stderr,
             )
     else:
-        readers = sorted((ROOT / "dist" / "reader").glob("*/*.html"))
-        reader = str(readers[0].relative_to(ROOT)) if readers else None
+        index = ROOT / "dist" / "reader" / "index.html"
+        if index.exists():
+            reader = str(index.relative_to(ROOT))
+        else:
+            readers = sorted((ROOT / "dist" / "reader").glob("*/*.html"))
+            reader = str(readers[0].relative_to(ROOT)) if readers else None
 
     server = ThreadingHTTPServer((args.bind, args.port), RangeHandler)
     host = "127.0.0.1" if args.bind in ("0.0.0.0", "::") else args.bind
