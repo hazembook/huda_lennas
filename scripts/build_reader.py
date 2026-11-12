@@ -72,6 +72,15 @@ def surah_and_council(title: str, episode: str) -> tuple[str, str]:
     return surah, council
 
 
+def format_duration(seconds: float) -> str:
+    seconds = max(0, int(round(seconds)))
+    hours, remainder = divmod(seconds, 3600)
+    minutes, seconds = divmod(remainder, 60)
+    if hours:
+        return f"{hours}:{minutes:02d}:{seconds:02d}"
+    return f"{minutes}:{seconds:02d}"
+
+
 def html_page(payload: dict, body: str, audio_url: str) -> str:
     title = payload["title"]
     surah, council = surah_and_council(title, payload["episode"])
@@ -639,26 +648,248 @@ window.addEventListener('pagehide', savePosition);
     )
 
 
+def build_reader(
+    sync_path: Path, output: Path, audio_url_override: str | None = None
+) -> dict:
+    payload = json.loads(sync_path.read_text(encoding="utf-8"))
+    output.parent.mkdir(parents=True, exist_ok=True)
+
+    if audio_url_override:
+        audio_url = audio_url_override
+    else:
+        audio_path = ROOT / payload["audio"]
+        audio_url = os.path.relpath(audio_path, output.parent).replace(os.sep, "/")
+
+    body = render_paragraphs(payload)
+    page = html_page(payload, body, audio_url)
+    output.write_text(page, encoding="utf-8")
+    return payload
+
+
+def collect_entries() -> list[tuple[Path, dict]]:
+    entries: list[tuple[Path, dict]] = []
+    for sync_path in sorted(SYNC_ROOT.glob("*/*.json")):
+        try:
+            payload = json.loads(sync_path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            continue
+        entries.append((sync_path, payload))
+    return entries
+
+
+def build_index(entries: list[tuple[Path, dict]]) -> tuple[Path, int] | None:
+    reader_dir = ROOT / "dist" / "reader"
+    cards_by_surah: dict[str, list[str]] = {}
+
+    for _, payload in entries:
+        episode = payload["episode"]
+        if not (reader_dir / f"{episode}.html").exists():
+            continue
+
+        surah, council = surah_and_council(payload["title"], episode)
+        title = payload["title"]
+        short_title = title.split(":", 1)[1].strip() if ":" in title else title
+        stats = payload.get("stats", {})
+        exact = float(stats.get("exact_ratio", 0.0)) * 100
+        words = len(payload["words"])
+        duration = format_duration(float(payload.get("content_end", 0.0)))
+
+        card = (
+            f'<a class="card" href="{html.escape(episode, quote=True)}.html">'
+            f'<div class="kicker">{html.escape(council)}</div>'
+            f'<div class="card-title">{html.escape(short_title)}</div>'
+            f'<div class="meta"><span>{duration}</span>'
+            f"<span>{words:,} كلمة</span>"
+            f"<span>تطابق {exact:.1f}%</span></div>"
+            "</a>"
+        )
+        cards_by_surah.setdefault(surah, []).append(card)
+
+    if not cards_by_surah:
+        return None
+
+    sections: list[str] = []
+    for surah, cards in cards_by_surah.items():
+        sections.append(
+            f'<section><h2>{html.escape(surah)}</h2>'
+            f'<div class="grid">{"".join(cards)}</div></section>'
+        )
+
+    count = sum(len(cards) for cards in cards_by_surah.values())
+    count_label = "مجلس واحد" if count == 1 else f"{count} مجالس"
+
+    template = """<!doctype html>
+<html lang="ar" dir="rtl" translate="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="google" content="notranslate">
+<title>القراءة الصوتية — هُدًى لِّلنَّاسِ</title>
+<style>
+:root {
+  --paper: #f6f1e7;
+  --ink: #211b14;
+  --muted: #7d6a52;
+  --line: #e1d4c0;
+  --accent: #8a5a2b;
+  --accent-dark: #6b4220;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: "Amiri", "Amiri Quran", "Scheherazade New", "Noto Naskh Arabic", "Traditional Arabic", serif;
+  font-size: 1.2rem;
+  line-height: 1.9;
+}
+.masthead {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+  padding: 1rem clamp(1rem, 4vw, 3rem) .8rem;
+  border-bottom: 1px solid var(--line);
+}
+.brand { color: var(--accent-dark); font-size: 1.35rem; font-weight: 700; }
+.crumb {
+  color: var(--muted);
+  font-family: "Segoe UI", Tahoma, sans-serif;
+  font-size: .9rem;
+}
+.page {
+  max-width: 58rem;
+  margin: 0 auto;
+  padding: 2.4rem clamp(1rem, 4vw, 2rem) 4rem;
+}
+h1 {
+  margin: 0 0 .7rem;
+  color: #3a2a18;
+  font-size: clamp(1.9rem, 4vw, 2.8rem);
+  line-height: 1.4;
+}
+.lede {
+  margin: 0 0 1rem;
+  color: #6d5b45;
+  font-family: "Segoe UI", Tahoma, sans-serif;
+  font-size: 1rem;
+  line-height: 1.9;
+}
+.note {
+  margin: 0 0 2.2rem;
+  padding: .75rem 1rem;
+  border-inline-start: 3px solid #d8b477;
+  background: #f1e7d5;
+  color: #6b563d;
+  font-family: "Segoe UI", Tahoma, sans-serif;
+  font-size: .86rem;
+  line-height: 1.8;
+  border-radius: .35rem;
+}
+section { margin-bottom: 2rem; }
+h2 {
+  margin: 0 0 .8rem;
+  color: var(--accent-dark);
+  font-size: 1.35rem;
+  font-weight: 700;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
+  gap: .9rem;
+}
+.card {
+  display: block;
+  padding: 1rem 1.1rem;
+  border: 1px solid var(--line);
+  border-radius: .55rem;
+  background: #fbf8f1;
+  color: inherit;
+  text-decoration: none;
+  transition: border-color .15s ease, background-color .15s ease, transform .15s ease;
+}
+.card:hover, .card:focus-visible {
+  border-color: #c99a5b;
+  background: #fffdf8;
+  transform: translateY(-2px);
+  outline: none;
+}
+.kicker {
+  color: var(--muted);
+  font-family: "Segoe UI", Tahoma, sans-serif;
+  font-size: .78rem;
+  margin-bottom: .25rem;
+}
+.card-title {
+  color: #3a2a18;
+  font-size: 1.12rem;
+  line-height: 1.6;
+  margin-bottom: .5rem;
+}
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .25rem .8rem;
+  color: #8a7458;
+  font-family: "Segoe UI", Tahoma, sans-serif;
+  font-size: .76rem;
+}
+@media (max-width: 600px) {
+  .masthead { flex-direction: column; gap: .2rem; }
+  .page { padding-top: 1.8rem; }
+}
+</style>
+</head>
+<body>
+<header class="masthead">
+  <div class="brand">هُدًى لِّلنَّاسِ</div>
+  <div class="crumb">القراءة الصوتية · __COUNT__</div>
+</header>
+<main class="page">
+  <h1>القراءة الصوتية</h1>
+  <p class="lede">استمع إلى المجالس مع تتبع الكلمات. اضغط على أي كلمة في القارئ للانتقال إلى موضعها في التسجيل.</p>
+  <p class="note">التوقيتات مولّدة من الترجمة العربية التلقائية على يوتيوب، وقد تنحرف بعشرات الأجزاء من الثانية. النص المعروض هو التفريغ الأصلي.</p>
+  __SECTIONS__
+</main>
+</body>
+</html>
+"""
+
+    output = reader_dir / "index.html"
+    output.write_text(
+        template.replace("__COUNT__", count_label).replace(
+            "__SECTIONS__", "\n".join(sections)
+        ),
+        encoding="utf-8",
+    )
+    return output, count
+
+
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(
-        description="Build a standalone HTML reader from a timing JSON."
+        description="Build standalone HTML readers from timing JSON files."
     )
-    parser.add_argument(
+    group = parser.add_mutually_exclusive_group(required=True)
+    group.add_argument(
         "--episode",
-        required=True,
         help="Episode path, e.g. 57-alhadid/01.",
+    )
+    group.add_argument(
+        "--all",
+        action="store_true",
+        help="Build every sync/*/*.json reader and the index.",
     )
     parser.add_argument(
         "--sync",
         type=Path,
         default=None,
-        help="Timing JSON. Default: sync/<episode>.json.",
+        help="Timing JSON for --episode. Default: sync/<episode>.json.",
     )
     parser.add_argument(
         "--out",
         type=Path,
         default=None,
-        help="Output HTML. Default: dist/reader/<episode>.html.",
+        help="Output HTML for --episode. Default: dist/reader/<episode>.html.",
     )
     parser.add_argument(
         "--audio-url",
@@ -670,32 +901,43 @@ def parse_args() -> argparse.Namespace:
 
 def main() -> int:
     args = parse_args()
-    episode = args.episode.strip().strip("/")
-    sync_path = args.sync or (SYNC_ROOT / f"{episode}.json")
-    if not sync_path.exists():
-        raise SystemExit(
-            f"Timing JSON not found: {sync_path}\n"
-            "Run scripts/align_youtube.py first."
-        )
 
-    payload = json.loads(sync_path.read_text(encoding="utf-8"))
-    output = args.out or (ROOT / "dist" / "reader" / f"{episode}.html")
-    output.parent.mkdir(parents=True, exist_ok=True)
-
-    if args.audio_url:
-        audio_url = args.audio_url
+    if args.all:
+        if args.sync or args.out:
+            raise SystemExit("--sync and --out cannot be combined with --all.")
+        syncs = sorted(SYNC_ROOT.glob("*/*.json"))
+        if not syncs:
+            raise SystemExit(
+                "No timing JSON found under sync/. "
+                "Run scripts/align_youtube.py first."
+            )
+        for sync_path in syncs:
+            episode = sync_path.relative_to(SYNC_ROOT).with_suffix("").as_posix()
+            output = ROOT / "dist" / "reader" / f"{episode}.html"
+            payload = build_reader(sync_path, output, args.audio_url)
+            size_kb = output.stat().st_size / 1024
+            print(
+                f"Wrote {output.relative_to(ROOT)} ({size_kb:.0f} KB)  "
+                f"{len(payload['words'])} words"
+            )
     else:
-        audio_path = ROOT / payload["audio"]
-        audio_url = os.path.relpath(audio_path, output.parent).replace(os.sep, "/")
+        episode = args.episode.strip().strip("/")
+        sync_path = args.sync or (SYNC_ROOT / f"{episode}.json")
+        if not sync_path.exists():
+            raise SystemExit(
+                f"Timing JSON not found: {sync_path}\n"
+                "Run scripts/align_youtube.py first."
+            )
+        output = args.out or (ROOT / "dist" / "reader" / f"{episode}.html")
+        payload = build_reader(sync_path, output, args.audio_url)
+        size_kb = output.stat().st_size / 1024
+        print(f"Wrote {output.relative_to(ROOT)} ({size_kb:.0f} KB)")
+        print(f"  words   {len(payload['words'])}")
 
-    body = render_paragraphs(payload)
-    page = html_page(payload, body, audio_url)
-    output.write_text(page, encoding="utf-8")
-
-    size_kb = output.stat().st_size / 1024
-    print(f"Wrote {output.relative_to(ROOT)} ({size_kb:.0f} KB)")
-    print(f"  words   {len(payload['words'])}")
-    print(f"  audio   {audio_url}")
+    index = build_index(collect_entries())
+    if index:
+        index_path, count = index
+        print(f"Wrote {index_path.relative_to(ROOT)} ({count} episode(s))")
     return 0
 
 

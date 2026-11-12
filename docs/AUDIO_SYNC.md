@@ -1,7 +1,7 @@
 # Audio Sync Experiment
 
-Status: working POC on branch `experiment/audio-sync`, wired for
-`57-alhadid/01` (Al-Hadid, episode 1).
+Status: working POC on branch `experiment/audio-sync`, wired for all three
+Al-Hadid episodes (`01`, `02`, `03`).
 
 ## What was proven
 
@@ -13,30 +13,30 @@ Status: working POC on branch `experiment/audio-sync`, wired for
   word is clicked, follow the audio automatically, and change speed.
 - No Whisper/CTC step is needed for the first pass.
 
-Episode 01 result:
+All three Al-Hadid episodes:
 
-| Metric | Value |
-| --- | --- |
-| Audio | 42:40 |
-| Display words | 5,542 |
-| Caption words | 5,523 |
-| Exact matches | 5,129 (92.5%) |
-| Fuzzy matches | 266 |
-| Interpolated | 147 (2.7%) |
-| Longest interpolated run | 7 words |
-| Content range | 6.08s – 2532.44s |
+| Episode | Content | Display words | Exact | Fuzzy | Interpolated | Longest run |
+| --- | --- | --- | --- | --- | --- | --- |
+| 01 | 42:12 | 5,542 | 92.5% | 266 | 147 (2.7%) | 7 |
+| 02 | 32:41 | 4,222 | 92.5% | 223 | 92 (2.2%) | 5 |
+| 03 | 37:35 | 4,735 | 91.7% | 292 | 99 (2.1%) | 8 |
+
+The match rate is stable across the three episodes, and the longest
+interpolated run is 8 words. All three timing files pass word-coverage,
+monotonicity, and RAW-text checks.
 
 ## Architecture
 
-1. **Display text:** `RAWs/surahs/57-alhadid/01.txt` is canonical. The reader
-   never displays the YouTube caption text.
+1. **Display text:** each `RAWs/surahs/57-alhadid/<episode>.txt` is canonical.
+   The reader never displays the YouTube caption text.
 2. **Timing layer:** YouTube `ar-orig` captions (`json3`) supply word starts.
 3. **Alignment:** caption words are normalized with the same rules as
    `scripts/verify_fidelity.py`, matched to RAW words, and short gaps are
    filled with a small fuzzy DP. Unmatched RAW words are interpolated between
    their neighbours.
-4. **Timing JSON:** `sync/57-alhadid/01.json` is platform-neutral. It contains
-   the display words, paragraph/list ranges, timings, and alignment stats.
+4. **Timing JSON:** `sync/57-alhadid/{01,02,03}.json` are platform-neutral. They
+   contain the display words, paragraph/list ranges, timings, and alignment
+   stats.
 5. **Readers:** `scripts/build_reader.py` turns the JSON into a standalone
    HTML reader. EPUB/native readers can consume the same JSON later.
 
@@ -50,10 +50,11 @@ alter the RAW or the Typst episode.
 | `scripts/align_youtube.py` | Fetch/load captions, align to RAW, write timing JSON |
 | `scripts/build_reader.py` | Build the standalone HTML reader |
 | `scripts/serve_reader.py` | Preview server with HTTP Range support |
-| `sync/57-alhadid/01.json` | Word timings for episode 01 (committed) |
-| `audio/57-alhadid/01.m4a` | Local audio (gitignored) |
+| `sync/57-alhadid/{01,02,03}.json` | Word timings for the three episodes (committed) |
+| `audio/57-alhadid/{01,02,03}.m4a` | Local audio (gitignored) |
 | `sync/captions/*.json3` | Caption cache (gitignored) |
-| `dist/reader/57-alhadid/01.html` | Built reader (gitignored) |
+| `dist/reader/57-alhadid/{01,02,03}.html` | Built readers (gitignored) |
+| `dist/reader/index.html` | Generated episode index (gitignored) |
 
 ## Reproduction
 
@@ -72,6 +73,8 @@ rm audio/57-alhadid/01.webm
 ```
 
 `audio/` is gitignored. Confirm permission/hosting before publishing any audio.
+The three local files are about 16 MB, 12 MB, and 14 MB at 48 kbps mono; repeat
+the same steps for `02` and `03` with the video IDs below.
 
 ### 2. Align
 
@@ -91,22 +94,27 @@ The Al-Hadid video mapping is:
 | 02 | `ckoec8cPsbU` |
 | 03 | `C0js_7U93DA` |
 
-### 3. Build the reader
+### 3. Build the readers
+
+```bash
+python3 scripts/build_reader.py --all
+```
+
+This builds `dist/reader/57-alhadid/01.html`, `02.html`, `03.html`, and the
+index at `dist/reader/index.html`. To build a single episode:
 
 ```bash
 python3 scripts/build_reader.py --episode 57-alhadid/01
 ```
 
-Output: `dist/reader/57-alhadid/01.html`, with the audio path resolved
-relative to the output file.
-
 ### 4. Preview
 
 ```bash
-python3 scripts/serve_reader.py --episode 57-alhadid/01
+python3 scripts/serve_reader.py
 ```
 
-Open `http://127.0.0.1:8080/dist/reader/57-alhadid/01.html`.
+Open `http://127.0.0.1:8080/dist/reader/index.html`, or a specific episode at
+`http://127.0.0.1:8080/dist/reader/57-alhadid/01.html`.
 
 Use a Range-capable server (as above). Opening the HTML directly from disk also
 works; plain `python3 -m http.server` does **not** support Range, so the audio
@@ -118,9 +126,9 @@ From a phone on the same network, either forward the port over SSH:
 ssh -L 8080:127.0.0.1:8080 hazem@192.168.1.138
 ```
 
-then open `http://127.0.0.1:8080/dist/reader/57-alhadid/01.html`, or bind the
+then open `http://127.0.0.1:8080/dist/reader/index.html`, or bind the
 server to the LAN with `--bind 0.0.0.0` and open
-`http://192.168.1.138:8080/dist/reader/57-alhadid/01.html` (temporarily exposes
+`http://192.168.1.138:8080/dist/reader/index.html` (temporarily exposes
 the repository on the local network).
 
 ## JSON shape
