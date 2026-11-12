@@ -27,5 +27,5 @@
 #include "02.typ"
 
 // الحلقة الثالثة (عند تجهيزها)
-// #separator
-// #include "03.typ"
+#separator
+#include "03.typ"
