@@ -1,0 +1,226 @@
+// ignore: unused_import
+import 'package:intl/intl.dart' as intl;
+
+import 'app_localizations.dart';
+
+// ignore_for_file: type=lint
+
+/// The translations for Arabic (`ar`).
+class AppLocalizationsAr extends AppLocalizations {
+  AppLocalizationsAr([String locale = 'ar']) : super(locale);
+
+  @override
+  String get appTitle => 'هُدًى لِّلنَّاسِ — القراءة الصوتية';
+
+  @override
+  String get appName => 'هُدًى لِّلنَّاسِ';
+
+  @override
+  String get appSubtitle => 'القراءة الصوتية';
+
+  @override
+  String get notificationChannelName => 'تشغيل الصوت';
+
+  @override
+  String get artistName => 'د. أحمد عبد المنعم';
+
+  @override
+  String get importAudioTooltip => 'استيراد الصوت';
+
+  @override
+  String get aboutTooltip => 'حول التطبيق';
+
+  @override
+  String get aboutTitle => 'حول التطبيق';
+
+  @override
+  String get aboutBody =>
+      'قارئ صوتي لمجالس كتاب «هُدًى لِّلنَّاسِ». يعمل دون إنترنت: النص والتوقيتات مضمّنة في التطبيق، وملفات الصوت تُستورد من جهازك وتبقى في مساحة التطبيق الخاصة. لا يُرسل أي شيء إلى أي خادم.';
+
+  @override
+  String get fontLicenses => 'تراخيص الخطوط';
+
+  @override
+  String loadFailed(String error) {
+    return 'تعذّر تحميل بيانات الكتاب.\n$error';
+  }
+
+  @override
+  String get retry => 'إعادة المحاولة';
+
+  @override
+  String get noData => 'لا توجد بيانات.';
+
+  @override
+  String episodeCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count مجالس',
+      one: 'مجلس واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get introTitle => 'استمع وتابع الكلمات';
+
+  @override
+  String introBody(int ready, int total) {
+    return 'التطبيق يعمل دون إنترنت. استورد ملفات الصوت من جهازك مرة واحدة، ثم اضغط على أي كلمة للانتقال إلى موضعها في التسجيل. المستورد: $ready من $total مجالس.';
+  }
+
+  @override
+  String get statusReady => 'جاهز للاستماع';
+
+  @override
+  String get statusNeedsAudio => 'يحتاج ملف صوت';
+
+  @override
+  String wordsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count كلمة',
+      one: 'كلمة واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get footerNote =>
+      'التوقيتات مولّدة من الترجمة العربية التلقائية على يوتيوب، وقد تنحرف بعشرات الأجزاء من الثانية. النص المعروض هو التفريغ الأصلي، والصوت يُستورد من جهازك ولا يُرفع إلى أي خادم.';
+
+  @override
+  String get readFilesFailed => 'تعذّر قراءة الملفات المختارة.';
+
+  @override
+  String get assignDialogTitle => 'توزيع الملفات على المجالس';
+
+  @override
+  String get assignDialogBody =>
+      'لم نتعرف على بعض الملفات تلقائياً. اختر المجلس المناسب لكل ملف، أو تجاهله.';
+
+  @override
+  String get ignoreFile => 'تجاهل هذا الملف';
+
+  @override
+  String get cancel => 'إلغاء';
+
+  @override
+  String get import => 'استيراد';
+
+  @override
+  String get importing => 'جارٍ استيراد الصوت...';
+
+  @override
+  String importFailed(String error) {
+    return 'فشل الاستيراد: $error';
+  }
+
+  @override
+  String get importNone => 'لم يتم استيراد أي ملف.';
+
+  @override
+  String importSuccess(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'تم استيراد $count ملفات بنجاح.',
+      one: 'تم استيراد ملف واحد بنجاح.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get importWarningsTitle => 'تنبيهات الاستيراد';
+
+  @override
+  String get ok => 'حسناً';
+
+  @override
+  String noAudioTitle(String council) {
+    return '$council — بلا صوت';
+  }
+
+  @override
+  String get noAudioBody =>
+      'لم يتم استيراد ملف صوت لهذا المجلس بعد. اختر ملفاً من جهازك ليبدأ التشغيل.';
+
+  @override
+  String get chooseFile => 'اختيار ملف';
+
+  @override
+  String get replaceAudio => 'استبدال ملف الصوت';
+
+  @override
+  String get importEpisodeAudio => 'استيراد ملف الصوت';
+
+  @override
+  String get deleteAudio => 'حذف الصوت من الجهاز';
+
+  @override
+  String get deleteAudioTitle => 'حذف ملف الصوت؟';
+
+  @override
+  String get deleteAudioBody =>
+      'سيُحذف الملف من مساحة التطبيق. يمكنك استيراده مرة أخرى في أي وقت.';
+
+  @override
+  String get delete => 'حذف';
+
+  @override
+  String warningUnreadable(String name) {
+    return 'تعذّر قراءة الملف: $name';
+  }
+
+  @override
+  String warningNoMatch(String name) {
+    return 'لم يُطابق أي مجلس: $name';
+  }
+
+  @override
+  String warningDuplicate(String number, String name) {
+    return 'أكثر من ملف للمجلس $number: $name';
+  }
+
+  @override
+  String warningShortAudio(String number, String actual, String expected) {
+    return 'صوت $number أقصر من التوقيتات ($actual مقابل $expected)';
+  }
+
+  @override
+  String warningImportFailed(String name, String error) {
+    return 'فشل استيراد $name: $error';
+  }
+
+  @override
+  String get followDisable => 'إيقاف متابعة الكلمة';
+
+  @override
+  String get followEnable => 'متابعة الكلمة';
+
+  @override
+  String get openFailed => 'تعذّر فتح المجلس.';
+
+  @override
+  String get back => 'رجوع';
+
+  @override
+  String get tapWordHint => 'اضغط على أي كلمة للانتقال إلى موضعها في التسجيل.';
+
+  @override
+  String get speedTooltip => 'سرعة التشغيل';
+
+  @override
+  String get rewind10 => 'تأخير ١٠ ثوان';
+
+  @override
+  String get play => 'تشغيل';
+
+  @override
+  String get pause => 'إيقاف مؤقت';
+
+  @override
+  String get forward10 => 'تقديم ١٠ ثوان';
+}

@@ -1,0 +1,188 @@
+{
+  "@@locale": "ar",
+  "appTitle": "هُدًى لِّلنَّاسِ — القراءة الصوتية",
+  "@appTitle": {
+    "description": "Application title."
+  },
+  "appName": "هُدًى لِّلنَّاسِ",
+  "@appName": {
+    "description": "Short application name."
+  },
+  "appSubtitle": "القراءة الصوتية",
+  "@appSubtitle": {
+    "description": "Subtitle under the application name."
+  },
+  "notificationChannelName": "تشغيل الصوت",
+  "@notificationChannelName": {
+    "description": "Android media notification channel name."
+  },
+  "artistName": "د. أحمد عبد المنعم",
+  "@artistName": {
+    "description": "Author name shown in the media notification."
+  },
+  "importAudioTooltip": "استيراد الصوت",
+  "@importAudioTooltip": {
+    "description": "Tooltip for the import button."
+  },
+  "aboutTooltip": "حول التطبيق",
+  "@aboutTooltip": {
+    "description": "Tooltip for the about button."
+  },
+  "aboutTitle": "حول التطبيق",
+  "@aboutTitle": {
+    "description": "Title of the about dialog."
+  },
+  "aboutBody": "قارئ صوتي لمجالس كتاب «هُدًى لِّلنَّاسِ». يعمل دون إنترنت: النص والتوقيتات مضمّنة في التطبيق، وملفات الصوت تُستورد من جهازك وتبقى في مساحة التطبيق الخاصة. لا يُرسل أي شيء إلى أي خادم.",
+  "@aboutBody": {
+    "description": "Description shown in the about dialog."
+  },
+  "fontLicenses": "تراخيص الخطوط",
+  "@fontLicenses": {
+    "description": "Button that opens the bundled font licenses."
+  },
+  "loadFailed": "تعذّر تحميل بيانات الكتاب.\n{error}",
+  "@loadFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "retry": "إعادة المحاولة",
+  "noData": "لا توجد بيانات.",
+  "episodeCount": "{count, plural, one{مجلس واحد} other{{count} مجالس}}",
+  "@episodeCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "introTitle": "استمع وتابع الكلمات",
+  "introBody": "التطبيق يعمل دون إنترنت. استورد ملفات الصوت من جهازك مرة واحدة، ثم اضغط على أي كلمة للانتقال إلى موضعها في التسجيل. المستورد: {ready} من {total} مجالس.",
+  "@introBody": {
+    "placeholders": {
+      "ready": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "statusReady": "جاهز للاستماع",
+  "statusNeedsAudio": "يحتاج ملف صوت",
+  "wordsCount": "{count, plural, one{كلمة واحدة} other{{count} كلمة}}",
+  "@wordsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "footerNote": "التوقيتات مولّدة من الترجمة العربية التلقائية على يوتيوب، وقد تنحرف بعشرات الأجزاء من الثانية. النص المعروض هو التفريغ الأصلي، والصوت يُستورد من جهازك ولا يُرفع إلى أي خادم.",
+  "readFilesFailed": "تعذّر قراءة الملفات المختارة.",
+  "assignDialogTitle": "توزيع الملفات على المجالس",
+  "assignDialogBody": "لم نتعرف على بعض الملفات تلقائياً. اختر المجلس المناسب لكل ملف، أو تجاهله.",
+  "ignoreFile": "تجاهل هذا الملف",
+  "cancel": "إلغاء",
+  "import": "استيراد",
+  "importing": "جارٍ استيراد الصوت...",
+  "importFailed": "فشل الاستيراد: {error}",
+  "@importFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "importNone": "لم يتم استيراد أي ملف.",
+  "importSuccess": "{count, plural, one{تم استيراد ملف واحد بنجاح.} other{تم استيراد {count} ملفات بنجاح.}}",
+  "@importSuccess": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importWarningsTitle": "تنبيهات الاستيراد",
+  "ok": "حسناً",
+  "noAudioTitle": "{council} — بلا صوت",
+  "@noAudioTitle": {
+    "placeholders": {
+      "council": {
+        "type": "String"
+      }
+    }
+  },
+  "noAudioBody": "لم يتم استيراد ملف صوت لهذا المجلس بعد. اختر ملفاً من جهازك ليبدأ التشغيل.",
+  "chooseFile": "اختيار ملف",
+  "replaceAudio": "استبدال ملف الصوت",
+  "importEpisodeAudio": "استيراد ملف الصوت",
+  "deleteAudio": "حذف الصوت من الجهاز",
+  "deleteAudioTitle": "حذف ملف الصوت؟",
+  "deleteAudioBody": "سيُحذف الملف من مساحة التطبيق. يمكنك استيراده مرة أخرى في أي وقت.",
+  "delete": "حذف",
+  "warningUnreadable": "تعذّر قراءة الملف: {name}",
+  "@warningUnreadable": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "warningNoMatch": "لم يُطابق أي مجلس: {name}",
+  "@warningNoMatch": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "warningDuplicate": "أكثر من ملف للمجلس {number}: {name}",
+  "@warningDuplicate": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "warningShortAudio": "صوت {number} أقصر من التوقيتات ({actual} مقابل {expected})",
+  "@warningShortAudio": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      },
+      "actual": {
+        "type": "String"
+      },
+      "expected": {
+        "type": "String"
+      }
+    }
+  },
+  "warningImportFailed": "فشل استيراد {name}: {error}",
+  "@warningImportFailed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "followDisable": "إيقاف متابعة الكلمة",
+  "followEnable": "متابعة الكلمة",
+  "openFailed": "تعذّر فتح المجلس.",
+  "back": "رجوع",
+  "tapWordHint": "اضغط على أي كلمة للانتقال إلى موضعها في التسجيل.",
+  "speedTooltip": "سرعة التشغيل",
+  "rewind10": "تأخير ١٠ ثوان",
+  "play": "تشغيل",
+  "pause": "إيقاف مؤقت",
+  "forward10": "تقديم ١٠ ثوان"
+}

@@ -1,0 +1,103 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:huda_reader/library.dart';
+import 'package:huda_reader/models.dart';
+
+const episodes = [
+  EpisodeInfo(
+    id: '57-alhadid/01',
+    number: '01',
+    title: 'المجلس الأول: تفسير صدر سورة الحديد (الآيات 1 – 11)',
+    council: 'المجلس الأول',
+    topic: 'تفسير صدر سورة الحديد',
+    jsonAsset: 'assets/sync/57-alhadid/01.json',
+    contentStart: 6.08,
+    contentEnd: 2532.44,
+    words: 5576,
+    alignable: 5542,
+    audioHint: '57-alhadid/01.m4a',
+  ),
+  EpisodeInfo(
+    id: '57-alhadid/02',
+    number: '02',
+    title: 'المجلس الثاني: تفسير سورة الحديد (الآيات 10 – 19)',
+    council: 'المجلس الثاني',
+    topic: 'تفسير سورة الحديد',
+    jsonAsset: 'assets/sync/57-alhadid/02.json',
+    contentStart: 6.12,
+    contentEnd: 1960.679,
+    words: 4239,
+    alignable: 4222,
+    audioHint: '57-alhadid/02.m4a',
+  ),
+  EpisodeInfo(
+    id: '57-alhadid/03',
+    number: '03',
+    title: 'المجلس الثالث: تفسير سورة الحديد (الآيات 20 – 29)',
+    council: 'المجلس الثالث',
+    topic: 'تفسير سورة الحديد',
+    jsonAsset: 'assets/sync/57-alhadid/03.json',
+    contentStart: 5.92,
+    contentEnd: 2254.72,
+    words: 4761,
+    alignable: 4735,
+    audioHint: '57-alhadid/03.m4a',
+  ),
+];
+
+void main() {
+  group('matchEpisodeByFilename', () {
+    test('matches a plain episode number', () {
+      expect(matchEpisodeByFilename('01.m4a', episodes)?.id, '57-alhadid/01');
+      expect(matchEpisodeByFilename('2.mp3', episodes)?.id, '57-alhadid/02');
+      expect(matchEpisodeByFilename('03.m4a', episodes)?.id, '57-alhadid/03');
+    });
+
+    test('matches Arabic-Indic digits', () {
+      expect(matchEpisodeByFilename('٠١.m4a', episodes)?.id, '57-alhadid/01');
+    });
+
+    test('matches surah-prefixed names', () {
+      expect(
+        matchEpisodeByFilename('57-alhadid-02.m4a', episodes)?.id,
+        '57-alhadid/02',
+      );
+    });
+
+    test('matches Arabic council ordinals', () {
+      expect(
+        matchEpisodeByFilename('المجلس الثالث.m4a', episodes)?.id,
+        '57-alhadid/03',
+      );
+    });
+
+    test('ignores unrelated files', () {
+      expect(matchEpisodeByFilename('lecture.m4a', episodes), isNull);
+    });
+  });
+
+  group('EpisodeData.wordIndexAt', () {
+    final data = EpisodeData(
+      title: 'test',
+      contentStart: 0,
+      contentEnd: 20,
+      words: const [
+        WordTiming(text: 'a', start: 10, end: 11, alignable: true),
+        WordTiming(text: '۝', start: 11, end: 11.5, alignable: false),
+        WordTiming(text: 'b', start: 12, end: 13, alignable: true),
+      ],
+      paragraphs: const [ParagraphRange(type: 'p', start: 0, end: 3)],
+    );
+
+    test('returns the last word at or before the timestamp', () {
+      expect(data.wordIndexAt(9.9), -1);
+      expect(data.wordIndexAt(10.0), 0);
+      expect(data.wordIndexAt(11.2), 0);
+      expect(data.wordIndexAt(12.0), 2);
+      expect(data.wordIndexAt(30), 2);
+    });
+
+    test('skips non-alignable words when searching backwards', () {
+      expect(data.wordIndexAt(11.8), 0);
+    });
+  });
+}
