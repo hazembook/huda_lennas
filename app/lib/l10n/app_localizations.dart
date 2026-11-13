@@ -232,6 +232,24 @@ abstract class AppLocalizations {
   /// **'لم نتعرف على بعض الملفات تلقائياً. اختر المجلس المناسب لكل ملف، أو تجاهله.'**
   String get assignDialogBody;
 
+  /// Warning under a file whose name matches a different episode.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسم الملف يطابق {council}.'**
+  String assignMismatch(String council);
+
+  /// Title of the dialog shown when a filename conflicts with the chosen episode.
+  ///
+  /// In ar, this message translates to:
+  /// **'تأكيد ربط الملف'**
+  String get assignConflictTitle;
+
+  /// No description provided for @assignConflictBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسم الملف «{file}» يطابق {suggested}، لكنك فتحت {chosen}. هل تريد استيراده لهذا المجلس؟'**
+  String assignConflictBody(String file, String suggested, String chosen);
+
   /// No description provided for @ignoreFile.
   ///
   /// In ar, this message translates to:
@@ -364,6 +382,12 @@ abstract class AppLocalizations {
   /// **'صوت {number} أقصر من التوقيتات ({actual} مقابل {expected})'**
   String warningShortAudio(String number, String actual, String expected);
 
+  /// Warning when the imported audio is much longer than the timing data.
+  ///
+  /// In ar, this message translates to:
+  /// **'صوت {number} أطول من التوقيتات بكثير ({actual} مقابل {expected}). تأكد أنه يخص هذا المجلس.'**
+  String warningLongAudio(String number, String actual, String expected);
+
   /// No description provided for @warningImportFailed.
   ///
   /// In ar, this message translates to:
@@ -381,6 +405,12 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'متابعة الكلمة'**
   String get followEnable;
+
+  /// Shown when scrolling pauses auto-follow.
+  ///
+  /// In ar, this message translates to:
+  /// **'أُوقفت متابعة الكلمة أثناء التمرير.'**
+  String get followPaused;
 
   /// No description provided for @openFailed.
   ///
@@ -429,6 +459,18 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'تقديم ١٠ ثوان'**
   String get forward10;
+
+  /// Shown when the user denies the notification permission.
+  ///
+  /// In ar, this message translates to:
+  /// **'لن تظهر أزرار التشغيل في شريط الإشعارات دون إذن الإشعارات.'**
+  String get notificationsDenied;
+
+  /// Button that opens the system settings for the app.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإعدادات'**
+  String get openSettings;
 }
 
 class _AppLocalizationsDelegate

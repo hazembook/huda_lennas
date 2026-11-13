@@ -91,7 +91,10 @@ class _HomePageState extends State<HomePage> {
     files = readable;
 
     if (only != null) {
-      await _import(files.take(1).toList(), {files.first.name: only});
+      final file = files.first;
+      if (!await _confirmAssignment(file, only)) return;
+      if (!mounted) return;
+      await _import([file], {file.name: only});
       return;
     }
 
@@ -112,6 +115,46 @@ class _HomePageState extends State<HomePage> {
     }
 
     await _import(files, assignments);
+  }
+
+  String? _assignmentWarning(String name, EpisodeInfo? selected) {
+    final suggested = matchEpisodeByFilename(name, _controller.episodes);
+    if (suggested == null || selected == null || suggested.id == selected.id) {
+      return null;
+    }
+    return _l10n.assignMismatch(suggested.council);
+  }
+
+  Future<bool> _confirmAssignment(PlatformFile file, EpisodeInfo chosen) async {
+    if (!mounted) return false;
+    final suggested = matchEpisodeByFilename(file.name, _controller.episodes);
+    if (suggested == null || suggested.id == chosen.id) return true;
+
+    final proceed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(_l10n.assignConflictTitle),
+        content: Text(
+          _l10n.assignConflictBody(
+            file.name,
+            suggested.council,
+            chosen.council,
+          ),
+          style: const TextStyle(height: 1.7),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: Text(_l10n.cancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            child: Text(_l10n.import),
+          ),
+        ],
+      ),
+    );
+    return proceed == true;
   }
 
   Future<Map<String, EpisodeInfo?>?> _showAssignmentDialog(
@@ -152,6 +195,16 @@ class _HomePageState extends State<HomePage> {
                             isExpanded: true,
                             decoration: InputDecoration(
                               labelText: file.name,
+                              helperText: _assignmentWarning(
+                                file.name,
+                                current[file.name],
+                              ),
+                              helperMaxLines: 3,
+                              helperStyle: const TextStyle(
+                                color: Color(0xFFB3261E),
+                                fontSize: 12,
+                                height: 1.4,
+                              ),
                               border: const OutlineInputBorder(),
                               isDense: true,
                             ),

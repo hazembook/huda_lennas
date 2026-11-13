@@ -84,6 +84,33 @@
   "readFilesFailed": "تعذّر قراءة الملفات المختارة.",
   "assignDialogTitle": "توزيع الملفات على المجالس",
   "assignDialogBody": "لم نتعرف على بعض الملفات تلقائياً. اختر المجلس المناسب لكل ملف، أو تجاهله.",
+  "assignMismatch": "اسم الملف يطابق {council}.",
+  "@assignMismatch": {
+    "description": "Warning under a file whose name matches a different episode.",
+    "placeholders": {
+      "council": {
+        "type": "String"
+      }
+    }
+  },
+  "assignConflictTitle": "تأكيد ربط الملف",
+  "@assignConflictTitle": {
+    "description": "Title of the dialog shown when a filename conflicts with the chosen episode."
+  },
+  "assignConflictBody": "اسم الملف «{file}» يطابق {suggested}، لكنك فتحت {chosen}. هل تريد استيراده لهذا المجلس؟",
+  "@assignConflictBody": {
+    "placeholders": {
+      "file": {
+        "type": "String"
+      },
+      "suggested": {
+        "type": "String"
+      },
+      "chosen": {
+        "type": "String"
+      }
+    }
+  },
   "ignoreFile": "تجاهل هذا الملف",
   "cancel": "إلغاء",
   "import": "استيراد",
@@ -164,6 +191,21 @@
       }
     }
   },
+  "warningLongAudio": "صوت {number} أطول من التوقيتات بكثير ({actual} مقابل {expected}). تأكد أنه يخص هذا المجلس.",
+  "@warningLongAudio": {
+    "description": "Warning when the imported audio is much longer than the timing data.",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      },
+      "actual": {
+        "type": "String"
+      },
+      "expected": {
+        "type": "String"
+      }
+    }
+  },
   "warningImportFailed": "فشل استيراد {name}: {error}",
   "@warningImportFailed": {
     "placeholders": {
@@ -177,6 +219,10 @@
   },
   "followDisable": "إيقاف متابعة الكلمة",
   "followEnable": "متابعة الكلمة",
+  "followPaused": "أُوقفت متابعة الكلمة أثناء التمرير.",
+  "@followPaused": {
+    "description": "Shown when scrolling pauses auto-follow."
+  },
   "openFailed": "تعذّر فتح المجلس.",
   "back": "رجوع",
   "tapWordHint": "اضغط على أي كلمة للانتقال إلى موضعها في التسجيل.",
@@ -184,5 +230,13 @@
   "rewind10": "تأخير ١٠ ثوان",
   "play": "تشغيل",
   "pause": "إيقاف مؤقت",
-  "forward10": "تقديم ١٠ ثوان"
+  "forward10": "تقديم ١٠ ثوان",
+  "notificationsDenied": "لن تظهر أزرار التشغيل في شريط الإشعارات دون إذن الإشعارات.",
+  "@notificationsDenied": {
+    "description": "Shown when the user denies the notification permission."
+  },
+  "openSettings": "الإعدادات",
+  "@openSettings": {
+    "description": "Button that opens the system settings for the app."
+  }
 }

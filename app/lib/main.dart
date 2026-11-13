@@ -18,6 +18,7 @@ Future<void> main() async {
     androidNotificationChannelId: 'com.huda.reader.audio',
     androidNotificationChannelName: strings.notificationChannelName,
     androidNotificationOngoing: true,
+    androidStopForegroundOnPause: false,
   );
   runApp(const HudaApp());
 }

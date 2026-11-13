@@ -1,9 +1,11 @@
 import 'dart:async';
+import 'dart:io' show Platform;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:just_audio/just_audio.dart';
 import 'package:just_audio_background/just_audio_background.dart';
+import 'package:permission_handler/permission_handler.dart';
 import 'package:scrollable_positioned_list/scrollable_positioned_list.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -24,6 +26,8 @@ class ReaderPage extends StatefulWidget {
 class _ReaderPageState extends State<ReaderPage> {
   final AudioPlayer _player = AudioPlayer();
   final ItemScrollController _scrollController = ItemScrollController();
+  final ItemPositionsListener _positionsListener =
+      ItemPositionsListener.create();
   final ValueNotifier<int> _currentWord = ValueNotifier<int>(-1);
   final ValueNotifier<Duration> _position = ValueNotifier<Duration>(
     Duration.zero,
@@ -46,6 +50,7 @@ class _ReaderPageState extends State<ReaderPage> {
   DateTime _lastSave = DateTime.fromMillisecondsSinceEpoch(0);
   AppLocalizations? _strings;
   bool _started = false;
+  bool _askedNotifications = false;
 
   AppLocalizations get _l10n => AppLocalizations.of(context);
 
@@ -137,23 +142,50 @@ class _ReaderPageState extends State<ReaderPage> {
     _currentWord.value = index;
 
     if (index >= 0) {
-      final paragraph = data.paragraphIndexForWord(index);
-      if (_follow && paragraph != _lastParagraph && _player.playing) {
-        _lastParagraph = paragraph;
-        _scrollToParagraph(paragraph);
-      }
+      _maybeFollow(data, index);
     }
     _savePosition(position);
   }
 
+  void _maybeFollow(EpisodeData data, int index) {
+    if (!_follow || !_player.playing) return;
+    final paragraph = data.paragraphIndexForWord(index);
+    final visible = _positionsListener.itemPositions.value.any(
+      (position) =>
+          position.index == paragraph &&
+          position.itemLeadingEdge < 1 &&
+          position.itemTrailingEdge > 0,
+    );
+    if (paragraph == _lastParagraph && visible) return;
+    _lastParagraph = paragraph;
+    _scrollToParagraph(paragraph);
+  }
+
   void _scrollToParagraph(int index) {
-    if (!_scrollController.isAttached) return;
+    if (!_scrollController.isAttached) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && _scrollController.isAttached) {
+          _scrollToParagraph(index);
+        }
+      });
+      return;
+    }
     _scrollController.scrollTo(
       index: index,
       duration: const Duration(milliseconds: 350),
       curve: Curves.easeInOut,
       alignment: 0.25,
     );
+  }
+
+  void _enableFollow() {
+    setState(() => _follow = true);
+    _lastParagraph = -1;
+    final data = _data;
+    final index = _currentWord.value;
+    if (data != null && index >= 0) {
+      _scrollToParagraph(data.paragraphIndexForWord(index));
+    }
   }
 
   void _savePosition(Duration position, {bool force = false}) {
@@ -183,10 +215,33 @@ class _ReaderPageState extends State<ReaderPage> {
       await _player.pause();
       return;
     }
+    await _ensureNotificationPermission();
     if (_player.processingState == ProcessingState.completed) {
       await _player.seek(Duration.zero);
     }
     await _player.play();
+  }
+
+  Future<void> _ensureNotificationPermission() async {
+    if (_askedNotifications || !Platform.isAndroid) return;
+    _askedNotifications = true;
+    final status = await Permission.notification.status;
+    if (status.isGranted || status.isLimited) return;
+    final result = await Permission.notification.request();
+    if (!mounted) return;
+    if (result.isDenied || result.isPermanentlyDenied) {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            content: Text(_l10n.notificationsDenied),
+            action: SnackBarAction(
+              label: _l10n.openSettings,
+              onPressed: openAppSettings,
+            ),
+          ),
+        );
+    }
   }
 
   Future<void> _seekRelative(int seconds) async {
@@ -223,7 +278,13 @@ class _ReaderPageState extends State<ReaderPage> {
         actions: [
           IconButton(
             tooltip: _follow ? _l10n.followDisable : _l10n.followEnable,
-            onPressed: () => setState(() => _follow = !_follow),
+            onPressed: () {
+              if (_follow) {
+                setState(() => _follow = false);
+              } else {
+                _enableFollow();
+              }
+            },
             icon: Icon(
               _follow ? Icons.my_location : Icons.location_disabled_outlined,
               color: _follow ? accent : muted,
@@ -306,11 +367,24 @@ class _ReaderPageState extends State<ReaderPage> {
                 onNotification: (notification) {
                   if (notification.dragDetails != null && _follow) {
                     setState(() => _follow = false);
+                    ScaffoldMessenger.of(context)
+                      ..hideCurrentSnackBar()
+                      ..showSnackBar(
+                        SnackBar(
+                          content: Text(_l10n.followPaused),
+                          duration: const Duration(seconds: 4),
+                          action: SnackBarAction(
+                            label: _l10n.followEnable,
+                            onPressed: _enableFollow,
+                          ),
+                        ),
+                      );
                   }
                   return false;
                 },
                 child: ScrollablePositionedList.builder(
                   itemScrollController: _scrollController,
+                  itemPositionsListener: _positionsListener,
                   padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
                   itemCount: data.paragraphs.length,
                   itemBuilder: (context, index) {
@@ -479,111 +553,114 @@ class _PlayerBar extends StatelessWidget {
         top: false,
         child: Padding(
           padding: const EdgeInsets.fromLTRB(12, 4, 12, 8),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              ValueListenableBuilder<Duration>(
-                valueListenable: position,
-                builder: (context, value, _) {
-                  final seconds = value.inMilliseconds / 1000;
-                  final clamped = seconds.clamp(0.0, maxSeconds);
-                  return Column(
-                    children: [
-                      SliderTheme(
-                        data: SliderTheme.of(context).copyWith(
-                          trackHeight: 3,
-                          thumbShape: const RoundSliderThumbShape(
-                            enabledThumbRadius: 6,
-                          ),
-                          overlayShape: const RoundSliderOverlayShape(
-                            overlayRadius: 14,
-                          ),
-                        ),
-                        child: Slider(
-                          value: clamped,
-                          max: maxSeconds <= 0 ? 1 : maxSeconds,
-                          onChangeStart: (_) => onSeekStart(),
-                          onChanged: onScrub,
-                          onChangeEnd: onSeekEnd,
-                        ),
-                      ),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 6),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Text(
-                              formatDuration(clamped),
-                              style: const TextStyle(
-                                fontSize: 12,
-                                color: muted,
-                              ),
+          child: Directionality(
+            textDirection: TextDirection.ltr,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                ValueListenableBuilder<Duration>(
+                  valueListenable: position,
+                  builder: (context, value, _) {
+                    final seconds = value.inMilliseconds / 1000;
+                    final clamped = seconds.clamp(0.0, maxSeconds);
+                    return Column(
+                      children: [
+                        SliderTheme(
+                          data: SliderTheme.of(context).copyWith(
+                            trackHeight: 3,
+                            thumbShape: const RoundSliderThumbShape(
+                              enabledThumbRadius: 6,
                             ),
-                            Text(
-                              formatDuration(maxSeconds),
-                              style: const TextStyle(
-                                fontSize: 12,
-                                color: muted,
-                              ),
+                            overlayShape: const RoundSliderOverlayShape(
+                              overlayRadius: 14,
                             ),
-                          ],
+                          ),
+                          child: Slider(
+                            value: clamped,
+                            max: maxSeconds <= 0 ? 1 : maxSeconds,
+                            onChangeStart: (_) => onSeekStart(),
+                            onChanged: onScrub,
+                            onChangeEnd: onSeekEnd,
+                          ),
                         ),
-                      ),
-                    ],
-                  );
-                },
-              ),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                children: [
-                  PopupMenuButton<double>(
-                    tooltip: l10n.speedTooltip,
-                    initialValue: speed,
-                    onSelected: onSpeedChanged,
-                    itemBuilder: (context) => [
-                      for (final value in [0.75, 1.0, 1.25, 1.5, 1.75, 2.0])
-                        PopupMenuItem(
-                          value: value,
-                          child: Text('${value.toStringAsFixed(2)}×'),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 6),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              Text(
+                                formatDuration(clamped),
+                                style: const TextStyle(
+                                  fontSize: 12,
+                                  color: muted,
+                                ),
+                              ),
+                              Text(
+                                formatDuration(maxSeconds),
+                                style: const TextStyle(
+                                  fontSize: 12,
+                                  color: muted,
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
-                    ],
-                    child: Padding(
-                      padding: const EdgeInsets.all(8),
-                      child: Text(
-                        '${speed.toStringAsFixed(2)}×',
-                        style: const TextStyle(
-                          fontSize: 13,
-                          color: accentDark,
-                          fontWeight: FontWeight.w600,
+                      ],
+                    );
+                  },
+                ),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                  children: [
+                    PopupMenuButton<double>(
+                      tooltip: l10n.speedTooltip,
+                      initialValue: speed,
+                      onSelected: onSpeedChanged,
+                      itemBuilder: (context) => [
+                        for (final value in [0.75, 1.0, 1.25, 1.5, 1.75, 2.0])
+                          PopupMenuItem(
+                            value: value,
+                            child: Text('${value.toStringAsFixed(2)}×'),
+                          ),
+                      ],
+                      child: Padding(
+                        padding: const EdgeInsets.all(8),
+                        child: Text(
+                          '${speed.toStringAsFixed(2)}×',
+                          style: const TextStyle(
+                            fontSize: 13,
+                            color: accentDark,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                  IconButton(
-                    tooltip: l10n.rewind10,
-                    onPressed: () => onSeekRelative(-10),
-                    icon: const Icon(Icons.replay_10),
-                  ),
-                  StreamBuilder<PlayerState>(
-                    stream: player.playerStateStream,
-                    builder: (context, snapshot) {
-                      final playing = snapshot.data?.playing ?? false;
-                      return IconButton.filled(
-                        iconSize: 32,
-                        tooltip: playing ? l10n.pause : l10n.play,
-                        onPressed: onTogglePlay,
-                        icon: Icon(playing ? Icons.pause : Icons.play_arrow),
-                      );
-                    },
-                  ),
-                  IconButton(
-                    tooltip: l10n.forward10,
-                    onPressed: () => onSeekRelative(10),
-                    icon: const Icon(Icons.forward_10),
-                  ),
-                ],
-              ),
-            ],
+                    IconButton(
+                      tooltip: l10n.rewind10,
+                      onPressed: () => onSeekRelative(-10),
+                      icon: const Icon(Icons.replay_10),
+                    ),
+                    StreamBuilder<PlayerState>(
+                      stream: player.playerStateStream,
+                      builder: (context, snapshot) {
+                        final playing = snapshot.data?.playing ?? false;
+                        return IconButton.filled(
+                          iconSize: 32,
+                          tooltip: playing ? l10n.pause : l10n.play,
+                          onPressed: onTogglePlay,
+                          icon: Icon(playing ? Icons.pause : Icons.play_arrow),
+                        );
+                      },
+                    ),
+                    IconButton(
+                      tooltip: l10n.forward10,
+                      onPressed: () => onSeekRelative(10),
+                      icon: const Icon(Icons.forward_10),
+                    ),
+                  ],
+                ),
+              ],
+            ),
           ),
         ),
       ),

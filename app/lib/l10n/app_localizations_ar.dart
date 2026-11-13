@@ -102,6 +102,19 @@ class AppLocalizationsAr extends AppLocalizations {
       'لم نتعرف على بعض الملفات تلقائياً. اختر المجلس المناسب لكل ملف، أو تجاهله.';
 
   @override
+  String assignMismatch(String council) {
+    return 'اسم الملف يطابق $council.';
+  }
+
+  @override
+  String get assignConflictTitle => 'تأكيد ربط الملف';
+
+  @override
+  String assignConflictBody(String file, String suggested, String chosen) {
+    return 'اسم الملف «$file» يطابق $suggested، لكنك فتحت $chosen. هل تريد استيراده لهذا المجلس؟';
+  }
+
+  @override
   String get ignoreFile => 'تجاهل هذا الملف';
 
   @override
@@ -190,6 +203,11 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String warningLongAudio(String number, String actual, String expected) {
+    return 'صوت $number أطول من التوقيتات بكثير ($actual مقابل $expected). تأكد أنه يخص هذا المجلس.';
+  }
+
+  @override
   String warningImportFailed(String name, String error) {
     return 'فشل استيراد $name: $error';
   }
@@ -199,6 +217,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get followEnable => 'متابعة الكلمة';
+
+  @override
+  String get followPaused => 'أُوقفت متابعة الكلمة أثناء التمرير.';
 
   @override
   String get openFailed => 'تعذّر فتح المجلس.';
@@ -223,4 +244,11 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get forward10 => 'تقديم ١٠ ثوان';
+
+  @override
+  String get notificationsDenied =>
+      'لن تظهر أزرار التشغيل في شريط الإشعارات دون إذن الإشعارات.';
+
+  @override
+  String get openSettings => 'الإعدادات';
 }

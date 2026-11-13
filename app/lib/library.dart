@@ -298,15 +298,31 @@ class LibraryController extends ChangeNotifier {
         final saved = await importFile(assigned, sourcePath);
         imported += 1;
         final duration = await _probeDuration(saved);
-        if (duration != null &&
-            duration.inMilliseconds / 1000 < assigned.contentEnd - 5) {
-          warnings.add(
-            l10n.warningShortAudio(
-              assigned.number,
-              formatDuration(duration.inMilliseconds / 1000),
-              formatDuration(assigned.contentEnd),
-            ),
-          );
+        if (duration != null) {
+          final seconds = duration.inMilliseconds / 1000;
+          if (seconds < assigned.contentEnd - 5) {
+            warnings.add(
+              l10n.warningShortAudio(
+                assigned.number,
+                formatDuration(seconds),
+                formatDuration(assigned.contentEnd),
+              ),
+            );
+          } else {
+            final tolerance = (assigned.contentEnd * 0.05).round().clamp(
+              90,
+              600,
+            );
+            if (seconds - assigned.contentEnd > tolerance) {
+              warnings.add(
+                l10n.warningLongAudio(
+                  assigned.number,
+                  formatDuration(seconds),
+                  formatDuration(assigned.contentEnd),
+                ),
+              );
+            }
+          }
         }
       } catch (exception) {
         skipped += 1;
