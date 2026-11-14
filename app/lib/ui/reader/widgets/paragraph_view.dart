@@ -24,6 +24,7 @@ class ParagraphView extends StatefulWidget {
     required this.ranges,
     required this.textKey,
     required this.currentWordListenable,
+    required this.fontSize,
     required this.onWordTap,
   });
 
@@ -32,6 +33,7 @@ class ParagraphView extends StatefulWidget {
   final List<WordSpanRange> ranges;
   final GlobalKey textKey;
   final ValueNotifier<int> currentWordListenable;
+  final double fontSize;
   final ValueChanged<double> onWordTap;
 
   @override
@@ -109,7 +111,10 @@ class _ParagraphViewState extends State<ParagraphView> {
 
       TextStyle? style;
       if (word.text == '*') {
-        style = const TextStyle(fontSize: 20, color: Color(0xFFB08A55));
+        style = TextStyle(
+          fontSize: widget.fontSize - 1,
+          color: const Color(0xFFB08A55),
+        );
       } else if (!word.alignable || active) {
         style = TextStyle(
           color: word.alignable ? ink : const Color(0xFF8A6A3F),
@@ -129,7 +134,7 @@ class _ParagraphViewState extends State<ParagraphView> {
       onTapUp: _handleTap,
       child: Text.rich(
         TextSpan(
-          style: const TextStyle(fontSize: 21, height: 1.75, color: ink),
+          style: TextStyle(fontSize: widget.fontSize, height: 1.75, color: ink),
           children: spans,
         ),
         key: widget.textKey,
@@ -143,9 +148,12 @@ class _ParagraphViewState extends State<ParagraphView> {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Padding(
-              padding: EdgeInsets.only(top: 6, left: 8),
-              child: Text('•', style: TextStyle(fontSize: 20, color: accent)),
+            Padding(
+              padding: const EdgeInsets.only(top: 6, left: 8),
+              child: Text(
+                '•',
+                style: TextStyle(fontSize: widget.fontSize - 1, color: accent),
+              ),
             ),
             Expanded(child: textWidget),
           ],

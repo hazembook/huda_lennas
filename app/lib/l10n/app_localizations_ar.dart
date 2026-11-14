@@ -277,4 +277,81 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get openSettings => 'الإعدادات';
+
+  @override
+  String get audioFolderTitle => 'مجلد الصوتيات';
+
+  @override
+  String get audioFolderUnset =>
+      'لم يُحدّد مجلد بعد. اختر مجلد الصوتيات مرة واحدة ليقرأ التطبيق الملفات منه تلقائياً.';
+
+  @override
+  String get chooseFolder => 'اختيار مجلد';
+
+  @override
+  String get changeFolder => 'تغيير المجلد';
+
+  @override
+  String get rescanFolder => 'إعادة فحص المجلد';
+
+  @override
+  String get clearFolder => 'إلغاء ربط المجلد';
+
+  @override
+  String folderMatchedCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'تم ربط $count مجالس من المجلد.',
+      one: 'تم ربط مجلس واحد من المجلد.',
+      zero: 'لم يُعثر على ملفات مطابقة في هذا المجلد.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get sourceFromFolder => 'مقروء من مجلد الصوتيات';
+
+  @override
+  String get settingsTitle => 'الإعدادات';
+
+  @override
+  String get settingsAudioSection => 'الصوتيات';
+
+  @override
+  String get settingsReaderSection => 'القراءة';
+
+  @override
+  String get settingsAboutSection => 'حول التطبيق';
+
+  @override
+  String get importAudioSubtitle => 'اختيار ملف واحد أو عدة ملفات صوتية يدوياً';
+
+  @override
+  String get clearInternalAudio => 'إزالة النسخ المستوردة داخلياً';
+
+  @override
+  String clearInternalAudioSubtitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count نسخ',
+      one: 'نسخة واحدة',
+    );
+    return 'توجد $_temp0 داخل مساحة التطبيق';
+  }
+
+  @override
+  String get clearInternalAudioConfirm =>
+      'سيُحذف الصوت المنسوخ داخل التطبيق. ستبقى ملفات مجلد الصوتيات الخارجي كما هي.';
+
+  @override
+  String get clearedInternalAudio => 'تمت إزالة النسخ الداخلية.';
+
+  @override
+  String get readerFontSize => 'حجم خط النص';
+
+  @override
+  String get readerFontPreview =>
+      '﴿سَبَّحَ لِلَّهِ مَا فِي السَّمَاوَاتِ وَالْأَرْضِ﴾';
 }

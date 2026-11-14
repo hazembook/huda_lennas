@@ -1,17 +1,16 @@
-import 'package:flutter/services.dart';
-import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../core/app_scope.dart';
 import '../../core/palette.dart';
 import '../../l10n/app_localizations.dart';
 import '../../models/catalog.dart';
-import '../../services/audio_store.dart';
-import '../../state/library_controller.dart';
 import '../reader/reader_page.dart';
+import '../settings/settings_page.dart';
+import '../shared/audio_import_ui.dart';
 import 'widgets/episode_card.dart';
 
-enum _ConflictAction { cancel, switchEpisode, importAnyway }
+enum _MissingAudioAction { cancel, pickFolder, pickFile }
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
@@ -21,10 +20,7 @@ class HomePage extends StatefulWidget {
 }
 
 class _HomePageState extends State<HomePage> {
-  bool _importing = false;
-
   AppLocalizations get _l10n => AppLocalizations.of(context);
-  LibraryController get _library => AppScope.of(context).library;
 
   @override
   void initState() {
@@ -74,374 +70,39 @@ class _HomePageState extends State<HomePage> {
     } catch (_) {}
   }
 
-  void _snack(String message) {
-    if (!mounted) return;
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(message)));
-  }
-
-  Future<void> _showAbout() async {
-    final l10n = _l10n;
-    await showDialog<void>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text(l10n.aboutTitle),
-        content: Text(
-          l10n.aboutBody,
-          style: const TextStyle(fontSize: 14, height: 1.8),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () {
-              Navigator.of(dialogContext).pop();
-              Navigator.of(context).push(
-                MaterialPageRoute<void>(
-                  builder: (_) => LicensePage(applicationName: l10n.appName),
-                ),
-              );
-            },
-            child: Text(l10n.fontLicenses),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.of(dialogContext).pop(),
-            child: Text(l10n.ok),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Future<void> _pickAudio({EpisodeInfo? only}) async {
-    if (_importing) return;
-
-    List<PlatformFile> files;
-    if (only != null) {
-      final file = await FilePicker.pickFile(type: FileType.audio);
-      if (file == null) return;
-      files = [file];
-    } else {
-      files = await FilePicker.pickFiles(type: FileType.audio);
-      if (files.isEmpty) return;
-    }
-
-    final readable = files.where((file) => file.path != null).toList();
-    if (readable.isEmpty) {
-      _snack(_l10n.readFilesFailed);
-      return;
-    }
-    files = readable;
-
-    if (only != null) {
-      final file = files.first;
-      final check = await _library.validateSource(file.path!, file.name, only);
-      if (!mounted) return;
-
-      var target = only;
-      var allowMismatch = false;
-      if (check.hasConflict) {
-        final action = await _confirmSingleConflict(file, only, check);
-        if (!mounted || action == _ConflictAction.cancel) return;
-        if (action == _ConflictAction.switchEpisode &&
-            check.suggested != null) {
-          target = check.suggested!;
-        } else if (action == _ConflictAction.importAnyway) {
-          allowMismatch = true;
-        }
-      }
-
-      await _import(
-        [file],
-        {file.name: target},
-        allowDurationMismatch: allowMismatch,
-      );
-      return;
-    }
-
-    final assignments = <String, EpisodeInfo?>{};
-    final unmatched = <PlatformFile>[];
-    for (final file in files) {
-      final episode = matchEpisodeByFilename(file.name, _library.episodes);
-      assignments[file.name] = episode;
-      if (episode == null) unmatched.add(file);
-    }
-
-    if (unmatched.isNotEmpty) {
-      final chosen = await _showAssignmentDialog(files, assignments);
-      if (chosen == null) return;
-      assignments.addAll(chosen);
-    }
-
-    await _import(files, assignments);
-  }
-
-  String? _assignmentWarning(String name, EpisodeInfo? selected) {
-    final suggested = matchEpisodeByFilename(name, _library.episodes);
-    if (suggested == null || selected == null || suggested.id == selected.id) {
-      return null;
-    }
-    return _l10n.assignMismatch(suggested.council);
-  }
-
-  Future<_ConflictAction> _confirmSingleConflict(
-    PlatformFile file,
-    EpisodeInfo chosen,
-    AudioCheck check,
-  ) async {
-    final l10n = _l10n;
-    final parts = <String>[];
-
-    if (check.suggestedByName != null) {
-      parts.add(
-        l10n.durationMismatchNameConflict(
-          file.name,
-          check.suggestedByName!.council,
-        ),
-      );
-    }
-    if (!check.durationMatchesTarget && check.durationSeconds != null) {
-      parts.add(
-        l10n.durationMismatchLength(
-          formatDuration(check.durationSeconds!),
-          chosen.council,
-          formatDuration(chosen.contentEnd),
-        ),
-      );
-      if (check.suggestedByDuration != null) {
-        parts.add(
-          l10n.durationMismatchMatch(check.suggestedByDuration!.council),
-        );
-      }
-    }
-
-    final suggested = check.suggested;
-    final result = await showDialog<_ConflictAction>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(
-          check.durationMatchesTarget
-              ? l10n.assignConflictTitle
-              : l10n.durationMismatchTitle,
-        ),
-        content: Text(parts.join('\n\n'), style: const TextStyle(height: 1.7)),
-        actions: [
-          TextButton(
-            onPressed: () =>
-                Navigator.of(context).pop(_ConflictAction.importAnyway),
-            child: Text(l10n.importAnyway),
-          ),
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(_ConflictAction.cancel),
-            child: Text(l10n.cancel),
-          ),
-          if (suggested != null)
-            FilledButton(
-              onPressed: () =>
-                  Navigator.of(context).pop(_ConflictAction.switchEpisode),
-              child: Text(l10n.switchToEpisode(suggested.council)),
-            ),
-        ],
-      ),
-    );
-    return result ?? _ConflictAction.cancel;
-  }
-
-  Future<Map<String, EpisodeInfo?>?> _showAssignmentDialog(
-    List<PlatformFile> files,
-    Map<String, EpisodeInfo?> initial,
-  ) {
-    final episodes = _library.episodes;
-    final byId = {for (final ep in episodes) ep.id: ep};
-    final current = Map<String, EpisodeInfo?>.from(initial);
-
-    return showDialog<Map<String, EpisodeInfo?>>(
-      context: context,
-      builder: (context) => StatefulBuilder(
-        builder: (context, setDialogState) => AlertDialog(
-          title: Text(_l10n.assignDialogTitle),
-          content: SizedBox(
-            width: double.maxFinite,
-            child: SingleChildScrollView(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    _l10n.assignDialogBody,
-                    style: const TextStyle(
-                      fontSize: 14,
-                      color: muted,
-                      height: 1.6,
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  for (final file in files)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 12),
-                      child: DropdownButtonFormField<String>(
-                        initialValue: current[file.name]?.id ?? '',
-                        isExpanded: true,
-                        decoration: InputDecoration(
-                          labelText: file.name,
-                          helperText: _assignmentWarning(
-                            file.name,
-                            current[file.name],
-                          ),
-                          helperMaxLines: 3,
-                          helperStyle: const TextStyle(
-                            color: Color(0xFFB3261E),
-                            fontSize: 12,
-                            height: 1.4,
-                          ),
-                          border: const OutlineInputBorder(),
-                          isDense: true,
-                        ),
-                        items: [
-                          DropdownMenuItem(
-                            value: '',
-                            child: Text(_l10n.ignoreFile),
-                          ),
-                          for (final ep in episodes)
-                            DropdownMenuItem(
-                              value: ep.id,
-                              child: Text(
-                                '${ep.number} — ${ep.council}',
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            ),
-                        ],
-                        onChanged: (value) {
-                          setDialogState(() {
-                            current[file.name] = value == null || value.isEmpty
-                                ? null
-                                : byId[value];
-                          });
-                        },
-                      ),
-                    ),
-                ],
-              ),
-            ),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(context).pop(),
-              child: Text(_l10n.cancel),
-            ),
-            FilledButton(
-              onPressed: () => Navigator.of(context).pop(current),
-              child: Text(_l10n.import),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Future<void> _import(
-    List<PlatformFile> files,
-    Map<String, EpisodeInfo?> assignments, {
-    bool allowDurationMismatch = false,
-  }) async {
-    if (_importing) return;
-    setState(() => _importing = true);
-
-    showDialog<void>(
-      context: context,
-      barrierDismissible: false,
-      builder: (context) => AlertDialog(
-        content: Row(
-          children: [
-            const CircularProgressIndicator(),
-            const SizedBox(width: 18),
-            Expanded(child: Text(_l10n.importing)),
-          ],
-        ),
-      ),
-    );
-
-    ImportOutcome? outcome;
-    Object? failure;
-    try {
-      outcome = await _library.importPickedFiles(
-        files,
-        assignments: assignments,
-        allowDurationMismatch: allowDurationMismatch,
-        l10n: _l10n,
-      );
-    } catch (exception) {
-      failure = exception;
-    }
-
-    if (!mounted) return;
-    Navigator.of(context, rootNavigator: true).pop();
-    setState(() => _importing = false);
-
-    if (failure != null) {
-      _snack(_l10n.importFailed('$failure'));
-      return;
-    }
-
-    final result = outcome!;
-    if (result.imported == 0) {
-      _snack(_l10n.importNone);
-    } else {
-      _snack(_l10n.importSuccess(result.imported));
-    }
-
-    if (result.warnings.isNotEmpty && mounted) {
-      await showDialog<void>(
-        context: context,
-        builder: (context) => AlertDialog(
-          title: Text(_l10n.importWarningsTitle),
-          content: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                for (final warning in result.warnings)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 8),
-                    child: Text(
-                      '• $warning',
-                      style: const TextStyle(height: 1.6),
-                    ),
-                  ),
-              ],
-            ),
-          ),
-          actions: [
-            FilledButton(
-              onPressed: () => Navigator.of(context).pop(),
-              child: Text(_l10n.ok),
-            ),
-          ],
-        ),
-      );
-    }
-  }
-
   Future<void> _openEpisode(EpisodeInfo episode) async {
-    final path = _library.audioPathFor(episode);
+    final library = AppScope.of(context).library;
+    final path = library.audioPathFor(episode);
     if (path == null) {
-      final shouldPick = await showDialog<bool>(
+      final action = await showDialog<_MissingAudioAction>(
         context: context,
         builder: (context) => AlertDialog(
           title: Text(_l10n.noAudioTitle(episode.council)),
           content: Text(_l10n.noAudioBody, style: const TextStyle(height: 1.6)),
           actions: [
             TextButton(
-              onPressed: () => Navigator.of(context).pop(false),
+              onPressed: () =>
+                  Navigator.of(context).pop(_MissingAudioAction.cancel),
               child: Text(_l10n.cancel),
             ),
-            FilledButton(
-              onPressed: () => Navigator.of(context).pop(true),
+            TextButton(
+              onPressed: () =>
+                  Navigator.of(context).pop(_MissingAudioAction.pickFile),
               child: Text(_l10n.chooseFile),
+            ),
+            FilledButton(
+              onPressed: () =>
+                  Navigator.of(context).pop(_MissingAudioAction.pickFolder),
+              child: Text(_l10n.chooseFolder),
             ),
           ],
         ),
       );
-      if (shouldPick == true) {
-        await _pickAudio(only: episode);
+      if (!mounted) return;
+      if (action == _MissingAudioAction.pickFolder) {
+        await AudioImportUi.pickFolder(context);
+      } else if (action == _MissingAudioAction.pickFile) {
+        await AudioImportUi.pickAndImport(context, only: episode);
       }
       return;
     }
@@ -454,8 +115,10 @@ class _HomePageState extends State<HomePage> {
   }
 
   Future<void> _showEpisodeMenu(EpisodeInfo episode) async {
-    final ready = _library.isReady(episode);
+    final library = AppScope.of(context).library;
     final playback = AppScope.of(context).playback;
+    final ready = library.isReady(episode);
+    final fromFolder = library.isFolderLinked(episode);
 
     await showModalBottomSheet<void>(
       context: context,
@@ -465,6 +128,16 @@ class _HomePageState extends State<HomePage> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
+            if (fromFolder)
+              ListTile(
+                leading: const Icon(Icons.folder_open_outlined),
+                title: Text(_l10n.sourceFromFolder),
+                subtitle: Text(
+                  library.audioFolder?.displayPath ?? '',
+                  textDirection: TextDirection.ltr,
+                  style: const TextStyle(fontSize: 12),
+                ),
+              ),
             ListTile(
               leading: const Icon(Icons.audio_file_outlined),
               title: Text(
@@ -472,10 +145,10 @@ class _HomePageState extends State<HomePage> {
               ),
               onTap: () {
                 Navigator.of(context).pop();
-                _pickAudio(only: episode);
+                AudioImportUi.pickAndImport(this.context, only: episode);
               },
             ),
-            if (ready)
+            if (ready && !fromFolder)
               ListTile(
                 leading: const Icon(Icons.delete_outline, color: Colors.red),
                 title: Text(_l10n.deleteAudio),
@@ -502,7 +175,7 @@ class _HomePageState extends State<HomePage> {
                     if (playback.currentEpisode?.id == episode.id) {
                       await playback.stopAndClear();
                     }
-                    await _library.deleteAudio(episode);
+                    await library.deleteAudio(episode);
                   }
                 },
               ),
@@ -515,7 +188,7 @@ class _HomePageState extends State<HomePage> {
   @override
   Widget build(BuildContext context) {
     final l10n = _l10n;
-    final library = _library;
+    final library = AppScope.of(context).library;
     return Scaffold(
       appBar: AppBar(
         title: Column(
@@ -533,14 +206,11 @@ class _HomePageState extends State<HomePage> {
         ),
         actions: [
           IconButton(
-            tooltip: l10n.importAudioTooltip,
-            onPressed: _importing ? null : () => _pickAudio(),
-            icon: const Icon(Icons.library_add_outlined),
-          ),
-          IconButton(
-            tooltip: l10n.aboutTooltip,
-            onPressed: _showAbout,
-            icon: const Icon(Icons.info_outline),
+            tooltip: l10n.settingsTitle,
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (_) => const SettingsPage()),
+            ),
+            icon: const Icon(Icons.settings_outlined),
           ),
           const SizedBox(width: 4),
         ],
@@ -581,16 +251,32 @@ class _HomePageState extends State<HomePage> {
             return Center(child: Text(l10n.noData));
           }
 
+          final readyCount = library.episodes.where(library.isReady).length;
+          final totalCount = library.episodes.length;
+
           return RefreshIndicator(
             onRefresh: library.refreshAudio,
             child: ListView(
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
               children: [
-                IntroCard(
-                  ready: library.episodes.where(library.isReady).length,
-                  total: library.episodes.length,
-                ),
-                const SizedBox(height: 20),
+                if (readyCount < totalCount) ...[
+                  IntroCard(ready: readyCount, total: totalCount),
+                  if (library.audioFolder == null) ...[
+                    const SizedBox(height: 8),
+                    Align(
+                      alignment: AlignmentDirectional.centerEnd,
+                      child: FilledButton.tonalIcon(
+                        onPressed: () => AudioImportUi.pickFolder(context),
+                        icon: const Icon(
+                          Icons.create_new_folder_outlined,
+                          size: 18,
+                        ),
+                        label: Text(l10n.chooseFolder),
+                      ),
+                    ),
+                  ],
+                  const SizedBox(height: 16),
+                ],
                 for (final surah in catalog.surahs) ...[
                   Padding(
                     padding: const EdgeInsets.only(bottom: 10),

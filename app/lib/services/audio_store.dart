@@ -17,6 +17,17 @@ const audioExtensions = {
   '.flac',
 };
 
+const allowedAudioExtensionNames = [
+  'm4a',
+  'mp3',
+  'aac',
+  'ogg',
+  'opus',
+  'webm',
+  'wav',
+  'flac',
+];
+
 const _arabicOrdinals = <String, int>{
   'الأول': 1,
   'الثاني': 2,
@@ -33,6 +44,25 @@ const _arabicOrdinals = <String, int>{
 };
 
 const _mediaChannel = MethodChannel('com.huda.reader/media');
+
+class SafFolderInfo {
+  const SafFolderInfo({required this.uri, required this.displayPath});
+
+  final String uri;
+  final String displayPath;
+}
+
+class SafAudioFile {
+  const SafAudioFile({
+    required this.uri,
+    required this.name,
+    required this.relativePath,
+  });
+
+  final String uri;
+  final String name;
+  final String relativePath;
+}
 
 String _normalizeDigits(String value) {
   const arabic = '٠١٢٣٤٥٦٧٨٩';
@@ -57,6 +87,9 @@ EpisodeInfo? matchEpisodeByFilename(
   String filename,
   List<EpisodeInfo> episodes,
 ) {
+  final normalizedPath = _normalizeDigits(
+    filename.replaceAll('\\', '/').replaceFirst(RegExp(r'\.[^.]+$'), ''),
+  );
   final base = p.basename(filename);
   final stem = _normalizeDigits(base.replaceFirst(RegExp(r'\.[^.]+$'), ''));
 
@@ -65,10 +98,15 @@ EpisodeInfo? matchEpisodeByFilename(
       episode.audioHint.replaceFirst(RegExp(r'\.[^.]+$'), ''),
     );
     final dashedId = episode.id.replaceAll('/', '-');
-    if (stem == hint || stem == dashedId) {
+    if (normalizedPath == hint ||
+        normalizedPath.endsWith('/$hint') ||
+        stem == hint ||
+        stem == dashedId) {
       return episode;
     }
-    if (stem.contains(hint) || stem.contains(dashedId)) {
+    if (normalizedPath.contains(hint) ||
+        stem.contains(hint) ||
+        stem.contains(dashedId)) {
       return episode;
     }
   }
@@ -99,7 +137,8 @@ EpisodeInfo? matchEpisodeByFilename(
   }
   if (numeric.length > 1) {
     final bySurah = numeric.where((episode) {
-      return stem.contains(episode.surahId) || stem.contains('الحديد');
+      return normalizedPath.contains(episode.surahId) ||
+          stem.contains('الحديد');
     }).toList();
     if (bySurah.length == 1) {
       return bySurah.first;
@@ -226,6 +265,64 @@ class AudioStore {
       if (p.basenameWithoutExtension(file.path) == episode.number) {
         await file.delete();
       }
+    }
+  }
+
+  Future<SafFolderInfo?> getAudioFolder() async {
+    try {
+      final raw = await _mediaChannel.invokeMapMethod<String, String>(
+        'getAudioFolder',
+      );
+      if (raw == null || raw['uri'] == null) return null;
+      return SafFolderInfo(
+        uri: raw['uri']!,
+        displayPath: raw['displayPath'] ?? raw['uri']!,
+      );
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<SafFolderInfo?> pickAudioFolder() async {
+    final raw = await _mediaChannel.invokeMapMethod<String, String>(
+      'pickAudioFolder',
+    );
+    if (raw == null || raw['uri'] == null) return null;
+    return SafFolderInfo(
+      uri: raw['uri']!,
+      displayPath: raw['displayPath'] ?? raw['uri']!,
+    );
+  }
+
+  Future<void> clearAudioFolder() async {
+    try {
+      await _mediaChannel.invokeMethod<void>('clearAudioFolder');
+    } catch (_) {}
+  }
+
+  Future<List<SafAudioFile>> listAudioFolderFiles() async {
+    try {
+      final raw = await _mediaChannel.invokeListMethod<dynamic>(
+        'listAudioFolderFiles',
+      );
+      if (raw == null) return const [];
+      final files = <SafAudioFile>[];
+      for (final item in raw) {
+        final map = Map<String, dynamic>.from(item as Map);
+        final name = map['name'] as String? ?? '';
+        final ext = p.extension(name).toLowerCase();
+        if (!audioExtensions.contains(ext)) continue;
+        files.add(
+          SafAudioFile(
+            uri: map['uri'] as String,
+            name: name,
+            relativePath: map['relativePath'] as String? ?? name,
+          ),
+        );
+      }
+      return files;
+    } catch (_) {
+      return const [];
     }
   }
 }

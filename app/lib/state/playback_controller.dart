@@ -50,6 +50,7 @@ class PlaybackController extends ChangeNotifier {
   String? error;
   bool follow = true;
   double speed = 1.0;
+  double fontSize = 21.0;
 
   bool _seeking = false;
   bool _askedNotifications = false;
@@ -63,6 +64,24 @@ class PlaybackController extends ChangeNotifier {
   StreamSubscription<PlayerState>? _stateSub;
 
   bool get playing => handler.playing;
+
+  Future<void> loadSettings() async {
+    _prefs ??= await SharedPreferences.getInstance();
+    fontSize = (_prefs?.getDouble('reader_font_size') ?? 21.0).clamp(
+      17.0,
+      28.0,
+    );
+    notifyListeners();
+  }
+
+  Future<void> setFontSize(double value) async {
+    final clamped = value.clamp(17.0, 28.0);
+    if (clamped == fontSize) return;
+    fontSize = clamped;
+    notifyListeners();
+    _prefs ??= await SharedPreferences.getInstance();
+    await _prefs?.setDouble('reader_font_size', clamped);
+  }
 
   Future<T> _enqueue<T>(Future<T> Function() action) {
     final next = _queue.then((_) => action(), onError: (_) => action());
@@ -87,6 +106,10 @@ class PlaybackController extends ChangeNotifier {
       final raw = await rootBundle.loadString(episode.jsonAsset);
       final data = EpisodeData.parse(raw);
       _prefs ??= await SharedPreferences.getInstance();
+      fontSize = (_prefs?.getDouble('reader_font_size') ?? fontSize).clamp(
+        17.0,
+        28.0,
+      );
       if (ticket != _loadTicket) return;
 
       final savedMs = _prefs?.getInt('pos:${episode.id}') ?? 0;

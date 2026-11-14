@@ -47,8 +47,11 @@ class HudaAudioHandler extends BaseAudioHandler with SeekHandler {
   }) async {
     await _player.pause();
     mediaItem.add(item);
-    final loaded = await _player.setFilePath(
-      path,
+    final uri = path.startsWith('content://')
+        ? Uri.parse(path)
+        : Uri.file(path);
+    final loaded = await _player.setAudioSource(
+      AudioSource.uri(uri),
       initialPosition: initialPosition,
     );
     await _player.setSpeed(speed);

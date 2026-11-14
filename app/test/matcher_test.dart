@@ -74,6 +74,35 @@ void main() {
     test('ignores unrelated files', () {
       expect(matchEpisodeByFilename('lecture.m4a', episodes), isNull);
     });
+    test(
+      'disambiguates matching numbers across multiple surahs by folder name',
+      () {
+        const multiSurah = [
+          ...episodes,
+          EpisodeInfo(
+            id: '58-almujadila/01',
+            number: '01',
+            title: 'المجلس الأول: تفسير سورة المجادلة',
+            council: 'المجلس الأول',
+            topic: 'تفسير سورة المجادلة',
+            jsonAsset: 'assets/sync/58-almujadila/01.json',
+            contentStart: 0,
+            contentEnd: 1800,
+            words: 3000,
+            alignable: 2990,
+            audioHint: '58-almujadila/01.m4a',
+          ),
+        ];
+        expect(
+          matchEpisodeByFilename('57-alhadid/01.m4a', multiSurah)?.id,
+          '57-alhadid/01',
+        );
+        expect(
+          matchEpisodeByFilename('58-almujadila/01.m4a', multiSurah)?.id,
+          '58-almujadila/01',
+        );
+      },
+    );
   });
 
   group('duration validation', () {

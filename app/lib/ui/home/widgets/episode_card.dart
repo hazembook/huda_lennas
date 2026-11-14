@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../core/palette.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../models/catalog.dart';
+import '../../../services/audio_store.dart';
 
 class IntroCard extends StatelessWidget {
   const IntroCard({super.key, required this.ready, required this.total});
@@ -50,6 +51,94 @@ class IntroCard extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class AudioFolderCard extends StatelessWidget {
+  const AudioFolderCard({
+    super.key,
+    required this.folder,
+    required this.onPick,
+    required this.onRescan,
+    required this.onClear,
+  });
+
+  final SafFolderInfo? folder;
+  final VoidCallback onPick;
+  final VoidCallback onRescan;
+  final VoidCallback onClear;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final selected = folder;
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                const Icon(Icons.folder_outlined, color: accent, size: 22),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    l10n.audioFolderTitle,
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                      color: accentDark,
+                    ),
+                  ),
+                ),
+                if (selected != null) ...[
+                  IconButton(
+                    tooltip: l10n.rescanFolder,
+                    visualDensity: VisualDensity.compact,
+                    onPressed: onRescan,
+                    icon: const Icon(Icons.refresh, size: 20, color: accent),
+                  ),
+                  IconButton(
+                    tooltip: l10n.clearFolder,
+                    visualDensity: VisualDensity.compact,
+                    onPressed: onClear,
+                    icon: const Icon(Icons.close, size: 20, color: muted),
+                  ),
+                ],
+              ],
+            ),
+            const SizedBox(height: 6),
+            if (selected == null)
+              Text(
+                l10n.audioFolderUnset,
+                style: const TextStyle(fontSize: 13, height: 1.6, color: muted),
+              )
+            else
+              Text(
+                selected.displayPath,
+                textDirection: TextDirection.ltr,
+                style: const TextStyle(
+                  fontSize: 13,
+                  height: 1.5,
+                  color: Color(0xFF5A4832),
+                ),
+              ),
+            const SizedBox(height: 10),
+            Align(
+              alignment: AlignmentDirectional.centerEnd,
+              child: FilledButton.tonalIcon(
+                onPressed: onPick,
+                icon: const Icon(Icons.create_new_folder_outlined, size: 18),
+                label: Text(
+                  selected == null ? l10n.chooseFolder : l10n.changeFolder,
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

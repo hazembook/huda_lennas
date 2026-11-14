@@ -281,5 +281,38 @@
   "openSettings": "الإعدادات",
   "@openSettings": {
     "description": "Button that opens the system settings for the app."
-  }
+  },
+  "audioFolderTitle": "مجلد الصوتيات",
+  "audioFolderUnset": "لم يُحدّد مجلد بعد. اختر مجلد الصوتيات مرة واحدة ليقرأ التطبيق الملفات منه تلقائياً.",
+  "chooseFolder": "اختيار مجلد",
+  "changeFolder": "تغيير المجلد",
+  "rescanFolder": "إعادة فحص المجلد",
+  "clearFolder": "إلغاء ربط المجلد",
+  "folderMatchedCount": "{count, plural, zero{لم يُعثر على ملفات مطابقة في هذا المجلد.} one{تم ربط مجلس واحد من المجلد.} other{تم ربط {count} مجالس من المجلد.}}",
+  "@folderMatchedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sourceFromFolder": "مقروء من مجلد الصوتيات",
+  "settingsTitle": "الإعدادات",
+  "settingsAudioSection": "الصوتيات",
+  "settingsReaderSection": "القراءة",
+  "settingsAboutSection": "حول التطبيق",
+  "importAudioSubtitle": "اختيار ملف واحد أو عدة ملفات صوتية يدوياً",
+  "clearInternalAudio": "إزالة النسخ المستوردة داخلياً",
+  "clearInternalAudioSubtitle": "توجد {count, plural, one{نسخة واحدة} other{{count} نسخ}} داخل مساحة التطبيق",
+  "@clearInternalAudioSubtitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "clearInternalAudioConfirm": "سيُحذف الصوت المنسوخ داخل التطبيق. ستبقى ملفات مجلد الصوتيات الخارجي كما هي.",
+  "clearedInternalAudio": "تمت إزالة النسخ الداخلية.",
+  "readerFontSize": "حجم خط النص",
+  "readerFontPreview": "﴿سَبَّحَ لِلَّهِ مَا فِي السَّمَاوَاتِ وَالْأَرْضِ﴾"
 }

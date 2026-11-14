@@ -23,14 +23,23 @@ class LibraryController extends ChangeNotifier {
 
   final AudioStore _store;
   final Map<String, String> _audioPaths = {};
+  final Set<String> _folderLinkedIds = {};
 
   Catalog? catalog;
+  SafFolderInfo? audioFolder;
   bool loading = true;
   String? error;
+  int _lastFolderMatched = 0;
 
   List<EpisodeInfo> get episodes => catalog?.episodes ?? const [];
 
   bool isReady(EpisodeInfo episode) => _audioPaths.containsKey(episode.id);
+
+  bool isFolderLinked(EpisodeInfo episode) =>
+      _folderLinkedIds.contains(episode.id);
+
+  int get internalCount =>
+      episodes.where((ep) => isReady(ep) && !isFolderLinked(ep)).length;
 
   String? audioPathFor(EpisodeInfo episode) => _audioPaths[episode.id];
 
@@ -51,28 +60,69 @@ class LibraryController extends ChangeNotifier {
   }
 
   Future<void> refreshAudio() async {
+    audioFolder = await _store.getAudioFolder();
+    _audioPaths.clear();
+    _folderLinkedIds.clear();
+
     for (final episode in episodes) {
-      final path = await _store.pathFor(episode);
-      if (path == null) {
-        _audioPaths.remove(episode.id);
-      } else {
-        _audioPaths[episode.id] = path;
+      final local = await _store.pathFor(episode);
+      if (local != null) {
+        _audioPaths[episode.id] = local;
       }
     }
+
+    final matchedInFolder = <String>{};
+    if (audioFolder != null) {
+      final safFiles = await _store.listAudioFolderFiles();
+      for (final file in safFiles) {
+        final matched = matchEpisodeByFilename(file.relativePath, episodes);
+        if (matched == null) continue;
+        matchedInFolder.add(matched.id);
+        if (!_audioPaths.containsKey(matched.id)) {
+          _audioPaths[matched.id] = file.uri;
+          _folderLinkedIds.add(matched.id);
+        }
+      }
+    }
+    _lastFolderMatched = matchedInFolder.length;
+
     notifyListeners();
+  }
+
+  Future<int?> pickAudioFolder() async {
+    final picked = await _store.pickAudioFolder();
+    if (picked == null) return null;
+    audioFolder = picked;
+    await refreshAudio();
+    return _lastFolderMatched;
+  }
+
+  Future<void> clearAudioFolder() async {
+    await _store.clearAudioFolder();
+    audioFolder = null;
+    await refreshAudio();
+  }
+
+  Future<void> clearInternalAudio() async {
+    for (final episode in episodes) {
+      if (isReady(episode) && !isFolderLinked(episode)) {
+        await _store.remove(episode);
+      }
+    }
+    await refreshAudio();
   }
 
   Future<String> importFile(EpisodeInfo episode, String sourcePath) async {
     final saved = await _store.save(episode, sourcePath);
     _audioPaths[episode.id] = saved;
+    _folderLinkedIds.remove(episode.id);
     notifyListeners();
     return saved;
   }
 
   Future<void> deleteAudio(EpisodeInfo episode) async {
     await _store.remove(episode);
-    _audioPaths.remove(episode.id);
-    notifyListeners();
+    await refreshAudio();
   }
 
   Future<AudioCheck> validateSource(
@@ -122,7 +172,7 @@ class LibraryController extends ChangeNotifier {
       final sourcePath = file.path;
       if (sourcePath == null) {
         skipped += 1;
-        warnings.add(l10n.warningUnreadable(file.name));
+        warnings.add(l10n.warningUnreadable('\u2066${file.name}\u2069'));
         continue;
       }
 
@@ -131,12 +181,14 @@ class LibraryController extends ChangeNotifier {
           : matchEpisodeByFilename(file.name, episodes);
       if (assigned == null) {
         skipped += 1;
-        warnings.add(l10n.warningNoMatch(file.name));
+        warnings.add(l10n.warningNoMatch('\u2066${file.name}\u2069'));
         continue;
       }
       if (used.contains(assigned.id)) {
         skipped += 1;
-        warnings.add(l10n.warningDuplicate(assigned.number, file.name));
+        warnings.add(
+          l10n.warningDuplicate(assigned.number, '\u2066${file.name}\u2069'),
+        );
         continue;
       }
       used.add(assigned.id);
@@ -177,7 +229,9 @@ class LibraryController extends ChangeNotifier {
         imported += 1;
       } catch (exception) {
         skipped += 1;
-        warnings.add(l10n.warningImportFailed(file.name, '$exception'));
+        warnings.add(
+          l10n.warningImportFailed('\u2066${file.name}\u2069', '$exception'),
+        );
       }
     }
 

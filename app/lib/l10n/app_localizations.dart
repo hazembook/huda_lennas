@@ -507,6 +507,120 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'الإعدادات'**
   String get openSettings;
+
+  /// No description provided for @audioFolderTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'مجلد الصوتيات'**
+  String get audioFolderTitle;
+
+  /// No description provided for @audioFolderUnset.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم يُحدّد مجلد بعد. اختر مجلد الصوتيات مرة واحدة ليقرأ التطبيق الملفات منه تلقائياً.'**
+  String get audioFolderUnset;
+
+  /// No description provided for @chooseFolder.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختيار مجلد'**
+  String get chooseFolder;
+
+  /// No description provided for @changeFolder.
+  ///
+  /// In ar, this message translates to:
+  /// **'تغيير المجلد'**
+  String get changeFolder;
+
+  /// No description provided for @rescanFolder.
+  ///
+  /// In ar, this message translates to:
+  /// **'إعادة فحص المجلد'**
+  String get rescanFolder;
+
+  /// No description provided for @clearFolder.
+  ///
+  /// In ar, this message translates to:
+  /// **'إلغاء ربط المجلد'**
+  String get clearFolder;
+
+  /// No description provided for @folderMatchedCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'{count, plural, zero{لم يُعثر على ملفات مطابقة في هذا المجلد.} one{تم ربط مجلس واحد من المجلد.} other{تم ربط {count} مجالس من المجلد.}}'**
+  String folderMatchedCount(int count);
+
+  /// No description provided for @sourceFromFolder.
+  ///
+  /// In ar, this message translates to:
+  /// **'مقروء من مجلد الصوتيات'**
+  String get sourceFromFolder;
+
+  /// No description provided for @settingsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإعدادات'**
+  String get settingsTitle;
+
+  /// No description provided for @settingsAudioSection.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصوتيات'**
+  String get settingsAudioSection;
+
+  /// No description provided for @settingsReaderSection.
+  ///
+  /// In ar, this message translates to:
+  /// **'القراءة'**
+  String get settingsReaderSection;
+
+  /// No description provided for @settingsAboutSection.
+  ///
+  /// In ar, this message translates to:
+  /// **'حول التطبيق'**
+  String get settingsAboutSection;
+
+  /// No description provided for @importAudioSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختيار ملف واحد أو عدة ملفات صوتية يدوياً'**
+  String get importAudioSubtitle;
+
+  /// No description provided for @clearInternalAudio.
+  ///
+  /// In ar, this message translates to:
+  /// **'إزالة النسخ المستوردة داخلياً'**
+  String get clearInternalAudio;
+
+  /// No description provided for @clearInternalAudioSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'توجد {count, plural, one{نسخة واحدة} other{{count} نسخ}} داخل مساحة التطبيق'**
+  String clearInternalAudioSubtitle(int count);
+
+  /// No description provided for @clearInternalAudioConfirm.
+  ///
+  /// In ar, this message translates to:
+  /// **'سيُحذف الصوت المنسوخ داخل التطبيق. ستبقى ملفات مجلد الصوتيات الخارجي كما هي.'**
+  String get clearInternalAudioConfirm;
+
+  /// No description provided for @clearedInternalAudio.
+  ///
+  /// In ar, this message translates to:
+  /// **'تمت إزالة النسخ الداخلية.'**
+  String get clearedInternalAudio;
+
+  /// No description provided for @readerFontSize.
+  ///
+  /// In ar, this message translates to:
+  /// **'حجم خط النص'**
+  String get readerFontSize;
+
+  /// No description provided for @readerFontPreview.
+  ///
+  /// In ar, this message translates to:
+  /// **'﴿سَبَّحَ لِلَّهِ مَا فِي السَّمَاوَاتِ وَالْأَرْضِ﴾'**
+  String get readerFontPreview;
 }
 
 class _AppLocalizationsDelegate

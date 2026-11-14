@@ -50,6 +50,7 @@ Future<void> main() async {
     appName: strings.appName,
     artistName: strings.artistName,
   );
+  await playback.loadSettings();
 
   runApp(HudaApp(library: library, playback: playback));
 }

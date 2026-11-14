@@ -325,50 +325,26 @@ class _ReaderPageState extends State<ReaderPage> {
                 ),
               ),
               Expanded(
-                child: NotificationListener<UserScrollNotification>(
-                  onNotification: (notification) {
-                    if (notification.direction != ScrollDirection.idle &&
-                        _playback.follow) {
-                      _playback.setFollow(false);
-                      ScaffoldMessenger.of(context)
-                        ..hideCurrentSnackBar()
-                        ..showSnackBar(
-                          SnackBar(
-                            content: Text(_l10n.followPaused),
-                            duration: const Duration(seconds: 4),
-                            action: SnackBarAction(
-                              label: _l10n.followEnable,
-                              onPressed: () {
-                                _lastAutoScroll =
-                                    DateTime.fromMillisecondsSinceEpoch(0);
-                                _playback.setFollow(true);
-                              },
-                            ),
-                          ),
-                        );
-                    }
-                    return false;
+                child: ScrollablePositionedList.builder(
+                  key: _listKey,
+                  itemScrollController: _scrollController,
+                  itemPositionsListener: _positionsListener,
+                  padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
+                  itemCount: data.paragraphs.length,
+                  itemBuilder: (context, index) {
+                    return ParagraphView(
+                      words: data.words,
+                      paragraph: data.paragraphs[index],
+                      ranges: _paraRanges[index],
+                      textKey: _paraKeys[index],
+                      currentWordListenable: _playback.currentWord,
+                      fontSize: _playback.fontSize,
+                      onWordTap: (seconds) => _playback.seekToSeconds(
+                        seconds,
+                        onPermissionDenied: _showNotificationDeniedSnack,
+                      ),
+                    );
                   },
-                  child: ScrollablePositionedList.builder(
-                    key: _listKey,
-                    itemScrollController: _scrollController,
-                    itemPositionsListener: _positionsListener,
-                    padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
-                    itemCount: data.paragraphs.length,
-                    itemBuilder: (context, index) {
-                      return ParagraphView(
-                        words: data.words,
-                        paragraph: data.paragraphs[index],
-                        ranges: _paraRanges[index],
-                        textKey: _paraKeys[index],
-                        currentWordListenable: _playback.currentWord,
-                        onWordTap: (seconds) => _playback.seekToSeconds(
-                          seconds,
-                          onPermissionDenied: _showNotificationDeniedSnack,
-                        ),
-                      );
-                    },
-                  ),
                 ),
               ),
               PlayerBar(
