@@ -93,22 +93,6 @@ class AnnotationController extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<int?> pickNotesFolder() async {
-    await init();
-    final picked = await _store.pickNotesFolder();
-    if (picked == null) return null;
-    notesFolder = picked;
-    final backup = await _store.readFolderBackup();
-    final merged = mergeAnnotations(_items, backup);
-    _items
-      ..clear()
-      ..addAll(merged);
-    await _store.saveAll(_items);
-    await _store.syncToFolder(_items);
-    notifyListeners();
-    return _items.length;
-  }
-
   Future<bool> syncNow() async {
     await init();
     notesFolder = await _store.getNotesFolder();
@@ -124,8 +108,7 @@ class AnnotationController extends ChangeNotifier {
     return ok;
   }
 
-  Future<void> clearNotesFolder() async {
-    await _store.clearNotesFolder();
+  void clearFolderState() {
     notesFolder = null;
     notifyListeners();
   }

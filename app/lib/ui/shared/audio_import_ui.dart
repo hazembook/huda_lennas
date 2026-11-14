@@ -17,13 +17,52 @@ class AudioImportUi {
     if (!context.mounted) return;
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(message)));
+      ..showSnackBar(
+        SnackBar(content: Text(message), duration: const Duration(seconds: 2)),
+      );
   }
 
   static Future<void> pickFolder(BuildContext context) async {
     final l10n = AppLocalizations.of(context);
-    final library = AppScope.of(context).library;
-    final count = await library.pickAudioFolder();
+    final scope = AppScope.of(context);
+    final draft = await scope.library.pickAudioFolderDraft();
+    if (!context.mounted || draft == null) return;
+
+    var useSubdir = draft.hasNestedAppDir;
+    if (draft.needsSubdirChoice) {
+      final chosen = await showDialog<bool>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          title: Text(l10n.chooseSubdirTitle),
+          content: Text(
+            l10n.chooseSubdirBody('\u2066${draft.displayPath}\u2069'),
+            style: const TextStyle(height: 1.7),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(false),
+              child: Text(l10n.useFolderDirectly),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.of(dialogContext).pop(true),
+              child: Text(l10n.createAppSubdir),
+            ),
+          ],
+        ),
+      );
+      if (!context.mounted) return;
+      if (chosen == null) {
+        await scope.library.clearAudioFolder();
+        scope.annotations.clearFolderState();
+        return;
+      }
+      useSubdir = chosen;
+    }
+
+    final count = await scope.library.configureAudioFolder(
+      useSubdir: useSubdir,
+    );
+    await scope.annotations.syncNow();
     if (!context.mounted || count == null) return;
     snack(context, l10n.folderMatchedCount(count));
   }

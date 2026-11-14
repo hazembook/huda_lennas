@@ -35,7 +35,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get aboutBody =>
-      'قارئ صوتي لمجالس كتاب «هُدًى لِّلنَّاسِ». يعمل دون إنترنت: النص والتوقيتات مضمّنة في التطبيق، وملفات الصوت تُستورد من جهازك وتبقى في مساحة التطبيق الخاصة. لا يُرسل أي شيء إلى أي خادم.';
+      'قارئ صوتي ومُدوِّن فوائد لمجالس كتاب «هُدًى لِّلنَّاسِ». النص والتوقيتات مضمّنة في التطبيق، ويمكنك تحميل الصوتيات أو ربط مجلد محلي لحفظ الصوتيات والملاحظات في المسار الذي تختاره دون تتبع أو رفع بيانات لأي خادم.';
 
   @override
   String get fontLicenses => 'تراخيص الخطوط';
@@ -89,7 +89,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get footerNote =>
-      'التوقيتات مولّدة من الترجمة العربية التلقائية على يوتيوب، وقد تنحرف بعشرات الأجزاء من الثانية. النص المعروض هو التفريغ الأصلي، والصوت يُستورد من جهازك ولا يُرفع إلى أي خادم.';
+      'التوقيتات مولّدة من الترجمة العربية التلقائية على يوتيوب، وقد تنحرف بعشرات الأجزاء من الثانية. النص المعروض هو التفريغ الأصلي، وتُحفظ ملفاتك وملاحظاتك محلياً في المسار الذي تختاره.';
 
   @override
   String get readFilesFailed => 'تعذّر قراءة الملفات المختارة.';
@@ -279,7 +279,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get openSettings => 'الإعدادات';
 
   @override
-  String get audioFolderTitle => 'مجلد الصوتيات';
+  String get audioFolderTitle => 'مجلد التخزين';
 
   @override
   String get audioFolderUnset =>
@@ -462,4 +462,44 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get filterWithNotes => 'بملاحظات فقط';
+
+  @override
+  String get settingsStorageSection => 'التخزين والصوتيات';
+
+  @override
+  String get storageFolderUnset =>
+      'اختر مجلداً على جهازك ليحفظ التطبيق فيه الملاحظات (notes) والتنزيلات (downloads) والملفات المحلية (local).';
+
+  @override
+  String get chooseSubdirTitle => 'مسار مجلد التطبيق';
+
+  @override
+  String chooseSubdirBody(String path) {
+    return 'تم اختيار «$path».\nهل تريد إنشاء مجلد «هدى_للناس» بداخله أم استخدام هذا المجلد مباشرة؟';
+  }
+
+  @override
+  String get createAppSubdir => 'إنشاء مجلد «هدى_للناس»';
+
+  @override
+  String get useFolderDirectly => 'استخدام المجلد مباشرة';
+
+  @override
+  String get downloadAudio => 'تحميل الصوت';
+
+  @override
+  String get downloadAll => 'تحميل الكل';
+
+  @override
+  String get downloadingStatus => 'جارٍ التحميل...';
+
+  @override
+  String downloadSuccess(String council) {
+    return 'تم تحميل صوت $council.';
+  }
+
+  @override
+  String downloadFailed(String error) {
+    return 'تعذّر التحميل: $error';
+  }
 }

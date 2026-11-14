@@ -210,5 +210,47 @@ void main() {
       expect(merged.length, 1);
       expect(merged.first.note, 'محدثة');
     });
+    test('builds separate Markdown file per surah', () {
+      final item = TextAnnotation(
+        id: '1',
+        episodeId: '57-alhadid/01',
+        episodeTitle: 'المجلس الأول: تفسير صدر سورة الحديد',
+        startWord: 10,
+        endWord: 14,
+        paragraphIndex: 1,
+        timestampSeconds: 125.0,
+        excerpt: 'تأمل في سورة الحديد',
+        colorIndex: 0,
+        note: 'فائدة مهمة',
+        updatedAt: DateTime.utc(2026, 11, 14),
+      );
+      final files = surahMarkdownFiles([item]);
+      expect(files.keys, ['57-alhadid.md']);
+      expect(
+        files['57-alhadid.md'],
+        contains('# سورة الحديد — فوائدي وملاحظاتي'),
+      );
+      expect(
+        files['57-alhadid.md'],
+        contains('## المجلس الأول: تفسير صدر سورة الحديد'),
+      );
+    });
+  });
+  group('EpisodeInfo audio_urls', () {
+    test('parses audio_urls list when present', () {
+      final info = EpisodeInfo.fromJson({
+        'id': '57-alhadid/01',
+        'number': '01',
+        'title': 'المجلس الأول: تفسير صدر سورة الحديد',
+        'json': 'assets/sync/57-alhadid/01.json',
+        'content_start': 6.08,
+        'content_end': 2532.44,
+        'words': 5576,
+        'alignable': 5542,
+        'audio_urls': ['https://anchor.fm/example.mp3'],
+      });
+      expect(info.audioUrls, ['https://anchor.fm/example.mp3']);
+      expect(info.canDownload, isTrue);
+    });
   });
 }

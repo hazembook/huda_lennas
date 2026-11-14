@@ -11,7 +11,7 @@ import '../settings/settings_page.dart';
 import '../shared/audio_import_ui.dart';
 import 'widgets/episode_card.dart';
 
-enum _MissingAudioAction { cancel, pickFolder, pickFile }
+enum _MissingAudioAction { cancel, download, pickFolder, pickFile }
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
@@ -71,8 +71,34 @@ class _HomePageState extends State<HomePage> {
     } catch (_) {}
   }
 
+  Future<void> _downloadOne(EpisodeInfo episode) async {
+    final library = AppScope.of(context).library;
+    try {
+      await library.downloadEpisode(episode);
+      if (!mounted) return;
+      AudioImportUi.snack(context, _l10n.downloadSuccess(episode.council));
+    } catch (exception) {
+      if (!mounted) return;
+      AudioImportUi.snack(context, _l10n.downloadFailed('$exception'));
+    }
+  }
+
+  Future<void> _downloadSurah(SurahInfo surah) async {
+    final library = AppScope.of(context).library;
+    try {
+      final count = await library.downloadMissing(surah.episodes);
+      if (!mounted) return;
+      AudioImportUi.snack(context, _l10n.importSuccess(count));
+    } catch (exception) {
+      if (!mounted) return;
+      AudioImportUi.snack(context, _l10n.downloadFailed('$exception'));
+    }
+  }
+
   Future<void> _openEpisode(EpisodeInfo episode) async {
     final library = AppScope.of(context).library;
+    if (library.isDownloading(episode)) return;
+
     final path = library.audioPathFor(episode);
     if (path == null) {
       final action = await showDialog<_MissingAudioAction>(
@@ -91,16 +117,24 @@ class _HomePageState extends State<HomePage> {
                   Navigator.of(context).pop(_MissingAudioAction.pickFile),
               child: Text(_l10n.chooseFile),
             ),
-            FilledButton(
+            TextButton(
               onPressed: () =>
                   Navigator.of(context).pop(_MissingAudioAction.pickFolder),
               child: Text(_l10n.chooseFolder),
             ),
+            if (episode.canDownload)
+              FilledButton(
+                onPressed: () =>
+                    Navigator.of(context).pop(_MissingAudioAction.download),
+                child: Text(_l10n.downloadAudio),
+              ),
           ],
         ),
       );
       if (!mounted) return;
-      if (action == _MissingAudioAction.pickFolder) {
+      if (action == _MissingAudioAction.download) {
+        await _downloadOne(episode);
+      } else if (action == _MissingAudioAction.pickFolder) {
         await AudioImportUi.pickFolder(context);
       } else if (action == _MissingAudioAction.pickFile) {
         await AudioImportUi.pickAndImport(context, only: episode);
@@ -138,6 +172,15 @@ class _HomePageState extends State<HomePage> {
                   textDirection: TextDirection.ltr,
                   style: const TextStyle(fontSize: 12),
                 ),
+              ),
+            if (episode.canDownload && !library.isDownloading(episode))
+              ListTile(
+                leading: const Icon(Icons.cloud_download_outlined),
+                title: Text(_l10n.downloadAudio),
+                onTap: () {
+                  Navigator.of(context).pop();
+                  _downloadOne(episode);
+                },
               ),
             ListTile(
               leading: const Icon(Icons.audio_file_outlined),
@@ -303,6 +346,20 @@ class _HomePageState extends State<HomePage> {
                           l10n.episodeCount(surah.episodes.length),
                           style: const TextStyle(fontSize: 13, color: muted),
                         ),
+                        const Spacer(),
+                        if (surah.episodes.any(
+                          (ep) => !library.isReady(ep) && ep.canDownload,
+                        ))
+                          TextButton.icon(
+                            onPressed: library.anyDownloading
+                                ? null
+                                : () => _downloadSurah(surah),
+                            icon: const Icon(
+                              Icons.cloud_download_outlined,
+                              size: 18,
+                            ),
+                            label: Text(l10n.downloadAll),
+                          ),
                       ],
                     ),
                   ),
@@ -312,6 +369,8 @@ class _HomePageState extends State<HomePage> {
                       child: EpisodeCard(
                         episode: episode,
                         ready: library.isReady(episode),
+                        downloading: library.isDownloading(episode),
+                        downloadProgress: library.downloadProgressFor(episode),
                         onTap: () => _openEpisode(episode),
                         onLongPress: () => _showEpisodeMenu(episode),
                       ),

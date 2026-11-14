@@ -113,10 +113,10 @@ class AudioFolderCard extends StatelessWidget {
             const SizedBox(height: 6),
             if (selected == null)
               Text(
-                l10n.audioFolderUnset,
+                l10n.storageFolderUnset,
                 style: const TextStyle(fontSize: 13, height: 1.6, color: muted),
               )
-            else
+            else ...[
               Text(
                 selected.displayPath,
                 textDirection: TextDirection.ltr,
@@ -126,6 +126,13 @@ class AudioFolderCard extends StatelessWidget {
                   color: Color(0xFF5A4832),
                 ),
               ),
+              const SizedBox(height: 4),
+              const Text(
+                'notes · downloads · local',
+                textDirection: TextDirection.ltr,
+                style: TextStyle(fontSize: 11, color: muted),
+              ),
+            ],
             const SizedBox(height: 10),
             Align(
               alignment: AlignmentDirectional.centerEnd,
@@ -149,12 +156,16 @@ class EpisodeCard extends StatelessWidget {
     super.key,
     required this.episode,
     required this.ready,
+    this.downloading = false,
+    this.downloadProgress,
     required this.onTap,
     required this.onLongPress,
   });
 
   final EpisodeInfo episode;
   final bool ready;
+  final bool downloading;
+  final double? downloadProgress;
   final VoidCallback onTap;
   final VoidCallback onLongPress;
 
@@ -228,20 +239,38 @@ class EpisodeCard extends StatelessWidget {
                           icon: Icons.text_fields,
                           text: l10n.wordsCount(episode.alignable),
                         ),
-                        _StatusChip(ready: ready),
+                        _StatusChip(ready: ready, downloading: downloading),
                       ],
                     ),
+                    if (downloading) ...[
+                      const SizedBox(height: 8),
+                      LinearProgressIndicator(
+                        value: downloadProgress,
+                        minHeight: 3,
+                        borderRadius: BorderRadius.circular(2),
+                      ),
+                    ],
                   ],
                 ),
               ),
               const SizedBox(width: 8),
-              Icon(
-                ready
-                    ? Icons.play_circle_fill
-                    : Icons.download_for_offline_outlined,
-                size: 30,
-                color: ready ? accent : const Color(0xFFB49B78),
-              ),
+              if (downloading)
+                SizedBox(
+                  width: 28,
+                  height: 28,
+                  child: CircularProgressIndicator(
+                    value: downloadProgress,
+                    strokeWidth: 2.5,
+                  ),
+                )
+              else
+                Icon(
+                  ready
+                      ? Icons.play_circle_fill
+                      : Icons.download_for_offline_outlined,
+                  size: 30,
+                  color: ready ? accent : const Color(0xFFB49B78),
+                ),
             ],
           ),
         ),
@@ -274,13 +303,17 @@ class _Meta extends StatelessWidget {
 }
 
 class _StatusChip extends StatelessWidget {
-  const _StatusChip({required this.ready});
+  const _StatusChip({required this.ready, required this.downloading});
 
   final bool ready;
+  final bool downloading;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final label = downloading
+        ? l10n.downloadingStatus
+        : (ready ? l10n.statusReady : l10n.statusNeedsAudio);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
       decoration: BoxDecoration(
@@ -288,7 +321,7 @@ class _StatusChip extends StatelessWidget {
         borderRadius: BorderRadius.circular(99),
       ),
       child: Text(
-        ready ? l10n.statusReady : l10n.statusNeedsAudio,
+        label,
         style: TextStyle(
           fontSize: 11,
           color: ready ? const Color(0xFF4F7A42) : const Color(0xFF8A5A2B),

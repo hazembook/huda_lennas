@@ -10,7 +10,6 @@ import 'audio_store.dart';
 
 const _mediaChannel = MethodChannel('com.huda.reader/media');
 const _backupJsonName = 'annotations.json';
-const _backupMarkdownName = 'فوائدي_وملاحظاتي.md';
 
 class AnnotationStore {
   Future<File> _file() async {
@@ -48,7 +47,6 @@ class AnnotationStore {
     try {
       final raw = await _mediaChannel.invokeMapMethod<String, String>(
         'getSafFolder',
-        {'kind': 'notes'},
       );
       if (raw == null || raw['uri'] == null) return null;
       return SafFolderInfo(
@@ -58,26 +56,6 @@ class AnnotationStore {
     } catch (_) {
       return null;
     }
-  }
-
-  Future<SafFolderInfo?> pickNotesFolder() async {
-    final raw = await _mediaChannel.invokeMapMethod<String, String>(
-      'pickSafFolder',
-      {'kind': 'notes'},
-    );
-    if (raw == null || raw['uri'] == null) return null;
-    return SafFolderInfo(
-      uri: raw['uri']!,
-      displayPath: raw['displayPath'] ?? raw['uri']!,
-    );
-  }
-
-  Future<void> clearNotesFolder() async {
-    try {
-      await _mediaChannel.invokeMethod<void>('clearSafFolder', {
-        'kind': 'notes',
-      });
-    } catch (_) {}
   }
 
   Future<List<TextAnnotation>> readFolderBackup() async {
@@ -94,21 +72,13 @@ class AnnotationStore {
 
   Future<bool> syncToFolder(List<TextAnnotation> items) async {
     try {
-      final jsonOk = await _mediaChannel.invokeMethod<bool>('writeSafFile', {
-        'fileName': _backupJsonName,
-        'mimeType': 'application/json',
-        'content': const JsonEncoder.withIndent('  ')
-            .convert(items.map((e) => e.toJson()).toList()),
+      final jsonText = const JsonEncoder.withIndent('  ')
+          .convert(items.map((e) => e.toJson()).toList());
+      final ok = await _mediaChannel.invokeMethod<bool>('syncNotesFiles', {
+        'json': jsonText,
+        'markdownFiles': surahMarkdownFiles(items),
       });
-      final mdContent = items.isEmpty
-          ? ''
-          : '${annotationsToMarkdown(items)}\n';
-      final mdOk = await _mediaChannel.invokeMethod<bool>('writeSafFile', {
-        'fileName': _backupMarkdownName,
-        'mimeType': 'text/markdown',
-        'content': mdContent,
-      });
-      return (jsonOk ?? false) && (mdOk ?? false);
+      return ok ?? false;
     } catch (_) {
       return false;
     }

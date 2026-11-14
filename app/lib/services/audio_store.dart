@@ -52,6 +52,20 @@ class SafFolderInfo {
   final String displayPath;
 }
 
+class SafFolderDraft {
+  const SafFolderDraft({
+    required this.uri,
+    required this.displayPath,
+    required this.needsSubdirChoice,
+    required this.hasNestedAppDir,
+  });
+
+  final String uri;
+  final String displayPath;
+  final bool needsSubdirChoice;
+  final bool hasNestedAppDir;
+}
+
 class SafAudioFile {
   const SafAudioFile({
     required this.uri,
@@ -272,7 +286,6 @@ class AudioStore {
     try {
       final raw = await _mediaChannel.invokeMapMethod<String, String>(
         'getSafFolder',
-        {'kind': 'audio'},
       );
       if (raw == null || raw['uri'] == null) return null;
       return SafFolderInfo(
@@ -284,10 +297,23 @@ class AudioStore {
     }
   }
 
-  Future<SafFolderInfo?> pickAudioFolder() async {
-    final raw = await _mediaChannel.invokeMapMethod<String, String>(
+  Future<SafFolderDraft?> pickAudioFolderDraft() async {
+    final raw = await _mediaChannel.invokeMapMethod<String, dynamic>(
       'pickSafFolder',
-      {'kind': 'audio'},
+    );
+    if (raw == null || raw['uri'] == null) return null;
+    return SafFolderDraft(
+      uri: raw['uri'] as String,
+      displayPath: raw['displayPath'] as String? ?? raw['uri'] as String,
+      needsSubdirChoice: raw['needsSubdirChoice'] as bool? ?? false,
+      hasNestedAppDir: raw['hasNestedAppDir'] as bool? ?? false,
+    );
+  }
+
+  Future<SafFolderInfo?> configureAudioFolder({required bool useSubdir}) async {
+    final raw = await _mediaChannel.invokeMapMethod<String, String>(
+      'configureSafFolder',
+      {'useSubdir': useSubdir},
     );
     if (raw == null || raw['uri'] == null) return null;
     return SafFolderInfo(
@@ -298,9 +324,7 @@ class AudioStore {
 
   Future<void> clearAudioFolder() async {
     try {
-      await _mediaChannel.invokeMethod<void>('clearSafFolder', {
-        'kind': 'audio',
-      });
+      await _mediaChannel.invokeMethod<void>('clearSafFolder');
     } catch (_) {}
   }
 

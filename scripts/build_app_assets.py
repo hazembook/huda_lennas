@@ -36,6 +36,13 @@ def split_title(title: str) -> tuple[str, str]:
 
 
 def build_catalog() -> dict:
+    sources_path = SYNC_ROOT / "audio_sources.json"
+    audio_sources: dict[str, list[str]] = (
+        json.loads(sources_path.read_text(encoding="utf-8"))
+        if sources_path.exists()
+        else {}
+    )
+
     catalog: dict = {"version": 1, "surahs": []}
 
     for surah_dir in sorted(path for path in SYNC_ROOT.iterdir() if path.is_dir()):
@@ -66,6 +73,7 @@ def build_catalog() -> dict:
                     "words": len(words),
                     "alignable": sum(1 for word in words if word["alignable"]),
                     "audio_hint": f"{surah_id}/{number}.m4a",
+                    "audio_urls": audio_sources.get(episode_id, []),
                 }
             )
 

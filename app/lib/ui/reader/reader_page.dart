@@ -255,7 +255,9 @@ class _ReaderPageState extends State<ReaderPage> {
     if (!mounted) return;
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(msg)));
+      ..showSnackBar(
+        SnackBar(content: Text(msg), duration: const Duration(seconds: 2)),
+      );
   }
 
   void _showNotificationDeniedSnack() {
@@ -770,156 +772,67 @@ class _ReaderPageState extends State<ReaderPage> {
   @override
   Widget build(BuildContext context) {
     final episode = widget.episode;
-    return Scaffold(
-      appBar: AppBar(
-        toolbarHeight: 68,
-        title: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              episode.council,
-              style: const TextStyle(fontSize: 13, color: muted),
+    return ListenableBuilder(
+      listenable: Listenable.merge([_playback, _annotations]),
+      builder: (context, _) {
+        final data = _playback.currentData;
+        final ready =
+            !_opening &&
+            !_playback.loading &&
+            _playback.error == null &&
+            data != null;
+        if (ready) {
+          _ensureLayout(data);
+        }
+
+        final count = _annotations.forEpisode(episode.id).length;
+        final epAnnotations = ready
+            ? _annotations.forEpisode(episode.id)
+            : const <TextAnnotation>[];
+        final selStart = _hasSelection ? _selStart : null;
+        final selEnd = _hasSelection ? _selEnd : null;
+
+        return Scaffold(
+          appBar: AppBar(
+            toolbarHeight: 68,
+            title: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  episode.council,
+                  style: const TextStyle(fontSize: 13, color: muted),
+                ),
+                Text(
+                  episode.shortTitle,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 15,
+                    height: 1.35,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
             ),
-            Text(
-              episode.shortTitle,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                fontSize: 15,
-                height: 1.35,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ],
-        ),
-        actions: [
-          ListenableBuilder(
-            listenable: _annotations,
-            builder: (context, _) {
-              final data = _playback.currentData;
-              final count = _annotations.forEpisode(episode.id).length;
-              return IconButton(
+            actions: [
+              IconButton(
                 tooltip: _l10n.episodeNotesTitle,
-                onPressed: data == null
-                    ? null
-                    : () => _showEpisodeNotesSheet(data),
+                onPressed: !ready ? null : () => _showEpisodeNotesSheet(data),
                 icon: Badge.count(
                   isLabelVisible: count > 0,
                   count: count,
                   backgroundColor: accent,
                   child: const Icon(Icons.bookmarks_outlined),
                 ),
-              );
-            },
+              ),
+              const SizedBox(width: 4),
+            ],
           ),
-          const SizedBox(width: 4),
-        ],
-      ),
-      body: ListenableBuilder(
-        listenable: Listenable.merge([_playback, _annotations]),
-        builder: (context, _) {
-          if (_opening || _playback.loading) {
-            return const Center(child: CircularProgressIndicator());
-          }
-          if (_playback.error != null) {
-            return Center(
-              child: Padding(
-                padding: const EdgeInsets.all(24),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Icon(Icons.error_outline, size: 40, color: accent),
-                    const SizedBox(height: 12),
-                    Text(
-                      _l10n.openFailed,
-                      style: const TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      _playback.error!,
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(
-                        fontSize: 13,
-                        color: muted,
-                        height: 1.6,
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                    FilledButton(
-                      onPressed: () => Navigator.of(context).pop(),
-                      child: Text(_l10n.back),
-                    ),
-                  ],
-                ),
-              ),
-            );
-          }
-
-          final data = _playback.currentData;
-          if (data == null) {
-            return const Center(child: CircularProgressIndicator());
-          }
-          _ensureLayout(data);
-
-          final epAnnotations = _annotations.forEpisode(episode.id);
-          final selStart = _hasSelection ? _selStart : null;
-          final selEnd = _hasSelection ? _selEnd : null;
-
-          return Column(
-            children: [
-              if (_playback.hasAudio)
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
-                  child: Align(
-                    alignment: AlignmentDirectional.centerStart,
-                    child: Text(
-                      _l10n.tapWordHint,
-                      style: const TextStyle(
-                        fontSize: 12,
-                        color: muted,
-                        height: 1.5,
-                      ),
-                    ),
-                  ),
-                ),
-              Expanded(
-                child: ScrollablePositionedList.builder(
-                  key: _listKey,
-                  itemScrollController: _scrollController,
-                  itemPositionsListener: _positionsListener,
-                  padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
-                  itemCount: data.paragraphs.length,
-                  itemBuilder: (context, index) {
-                    final para = data.paragraphs[index];
-                    final paraAnns = epAnnotations
-                        .where(
-                          (a) =>
-                              a.endWord >= para.start && a.startWord < para.end,
-                        )
-                        .toList();
-                    return ParagraphView(
-                      words: data.words,
-                      paragraph: para,
-                      ranges: _paraRanges[index],
-                      textKey: _paraKeys[index],
-                      currentWordListenable: _playback.currentWord,
-                      fontSize: _playback.fontSize,
-                      lineHeight: _playback.lineHeight,
-                      annotations: paraAnns,
-                      selectionStart: selStart,
-                      selectionEnd: selEnd,
-                      onWordTap: (wordIndex) => _handleWordTap(data, wordIndex),
-                      onWordLongPress: (wordIndex) =>
-                          _handleWordLongPress(data, wordIndex),
-                    );
-                  },
-                ),
-              ),
-              if (_hasSelection)
-                _SelectionBar(
+          body: _buildBody(data, ready, epAnnotations, selStart, selEnd),
+          bottomNavigationBar: !ready
+              ? null
+              : _hasSelection
+              ? _SelectionBar(
                   hasAudio: _playback.hasAudio,
                   editing: _editingAnnotation,
                   onSelectSentence: () => _expandToSentence(data),
@@ -965,8 +878,8 @@ class _ReaderPageState extends State<ReaderPage> {
                         },
                   onClose: _clearSelection,
                 )
-              else if (_playback.hasAudio)
-                PlayerBar(
+              : _playback.hasAudio
+              ? PlayerBar(
                   position: _playback.position,
                   duration:
                       _playback.duration ??
@@ -990,11 +903,105 @@ class _ReaderPageState extends State<ReaderPage> {
                   onSeekStart: _playback.beginScrub,
                   onScrub: _playback.updateScrub,
                   onSeekEnd: _playback.endScrub,
+                )
+              : null,
+        );
+      },
+    );
+  }
+
+  Widget _buildBody(
+    EpisodeData? data,
+    bool ready,
+    List<TextAnnotation> epAnnotations,
+    int? selStart,
+    int? selEnd,
+  ) {
+    if (_opening || _playback.loading) {
+      return const Center(child: CircularProgressIndicator());
+    }
+    if (_playback.error != null) {
+      return Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(Icons.error_outline, size: 40, color: accent),
+              const SizedBox(height: 12),
+              Text(
+                _l10n.openFailed,
+                style: const TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
                 ),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                _playback.error!,
+                textAlign: TextAlign.center,
+                style: const TextStyle(fontSize: 13, color: muted, height: 1.6),
+              ),
+              const SizedBox(height: 16),
+              FilledButton(
+                onPressed: () => Navigator.of(context).pop(),
+                child: Text(_l10n.back),
+              ),
             ],
-          );
-        },
-      ),
+          ),
+        ),
+      );
+    }
+    if (!ready || data == null) {
+      return const Center(child: CircularProgressIndicator());
+    }
+
+    return Column(
+      children: [
+        if (_playback.hasAudio)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
+            child: Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: Text(
+                _l10n.tapWordHint,
+                style: const TextStyle(fontSize: 12, color: muted, height: 1.5),
+              ),
+            ),
+          ),
+        Expanded(
+          child: ScrollablePositionedList.builder(
+            key: _listKey,
+            itemScrollController: _scrollController,
+            itemPositionsListener: _positionsListener,
+            padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
+            itemCount: data.paragraphs.length,
+            itemBuilder: (context, index) {
+              final para = data.paragraphs[index];
+              final paraAnns = epAnnotations
+                  .where(
+                    (a) => a.endWord >= para.start && a.startWord < para.end,
+                  )
+                  .toList();
+              return ParagraphView(
+                words: data.words,
+                paragraph: para,
+                ranges: _paraRanges[index],
+                textKey: _paraKeys[index],
+                currentWordListenable: _playback.currentWord,
+                fontSize: _playback.fontSize,
+                lineHeight: _playback.lineHeight,
+                annotations: paraAnns,
+                selectionStart: selStart,
+                selectionEnd: selEnd,
+                onWordTap: (wordIndex) => _handleWordTap(data, wordIndex),
+                onWordLongPress: (wordIndex) =>
+                    _handleWordLongPress(data, wordIndex),
+              );
+            },
+          ),
+        ),
+      ],
     );
   }
 }

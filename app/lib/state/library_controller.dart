@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 
 import '../l10n/app_localizations.dart';
 import '../models/catalog.dart';
+import '../services/audio_downloader.dart';
 import '../services/audio_store.dart';
 
 class ImportOutcome {
@@ -19,11 +20,15 @@ class ImportOutcome {
 }
 
 class LibraryController extends ChangeNotifier {
-  LibraryController({AudioStore? store}) : _store = store ?? AudioStore();
+  LibraryController({AudioStore? store, AudioDownloader? downloader})
+    : _store = store ?? AudioStore(),
+      _downloader = downloader ?? AudioDownloader();
 
   final AudioStore _store;
+  final AudioDownloader _downloader;
   final Map<String, String> _audioPaths = {};
   final Set<String> _folderLinkedIds = {};
+  final Map<String, double?> _downloadProgress = {};
 
   Catalog? catalog;
   SafFolderInfo? audioFolder;
@@ -37,6 +42,14 @@ class LibraryController extends ChangeNotifier {
 
   bool isFolderLinked(EpisodeInfo episode) =>
       _folderLinkedIds.contains(episode.id);
+
+  bool isDownloading(EpisodeInfo episode) =>
+      _downloadProgress.containsKey(episode.id);
+
+  double? downloadProgressFor(EpisodeInfo episode) =>
+      _downloadProgress[episode.id];
+
+  bool get anyDownloading => _downloadProgress.isNotEmpty;
 
   int get internalCount =>
       episodes.where((ep) => isReady(ep) && !isFolderLinked(ep)).length;
@@ -89,10 +102,13 @@ class LibraryController extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<int?> pickAudioFolder() async {
-    final picked = await _store.pickAudioFolder();
-    if (picked == null) return null;
-    audioFolder = picked;
+  Future<SafFolderDraft?> pickAudioFolderDraft() =>
+      _store.pickAudioFolderDraft();
+
+  Future<int?> configureAudioFolder({required bool useSubdir}) async {
+    final configured = await _store.configureAudioFolder(useSubdir: useSubdir);
+    if (configured == null) return null;
+    audioFolder = configured;
     await refreshAudio();
     return _lastFolderMatched;
   }
@@ -123,6 +139,45 @@ class LibraryController extends ChangeNotifier {
   Future<void> deleteAudio(EpisodeInfo episode) async {
     await _store.remove(episode);
     await refreshAudio();
+  }
+
+  Future<void> downloadEpisode(EpisodeInfo episode) async {
+    if (isDownloading(episode)) return;
+    _downloadProgress[episode.id] = null;
+    notifyListeners();
+    try {
+      final dir = await _store.episodeDir(episode);
+      final result = await _downloader.download(
+        episode,
+        dir,
+        preferSafFolder: audioFolder != null,
+        onProgress: (progress) {
+          _downloadProgress[episode.id] = progress;
+          notifyListeners();
+        },
+      );
+      _audioPaths[episode.id] = result.path;
+      if (result.inSafFolder) {
+        _folderLinkedIds.add(episode.id);
+      } else {
+        _folderLinkedIds.remove(episode.id);
+      }
+    } finally {
+      _downloadProgress.remove(episode.id);
+      notifyListeners();
+    }
+  }
+
+  Future<int> downloadMissing(List<EpisodeInfo> list) async {
+    var downloaded = 0;
+    for (final episode in list) {
+      if (isReady(episode) || !episode.canDownload || isDownloading(episode)) {
+        continue;
+      }
+      await downloadEpisode(episode);
+      downloaded += 1;
+    }
+    return downloaded;
   }
 
   Future<AudioCheck> validateSource(

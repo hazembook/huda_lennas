@@ -112,7 +112,11 @@ class HudaApp extends StatelessWidget {
           ),
           snackBarTheme: const SnackBarThemeData(
             backgroundColor: accentDark,
-            contentTextStyle: TextStyle(fontFamily: 'Amiri', fontSize: 16),
+            behavior: SnackBarBehavior.floating,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.all(Radius.circular(10)),
+            ),
+            contentTextStyle: TextStyle(fontFamily: 'Amiri', fontSize: 15),
           ),
         ),
         builder: (context, child) => Directionality(

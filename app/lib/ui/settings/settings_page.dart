@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import '../../core/app_scope.dart';
 import '../../core/palette.dart';
 import '../../l10n/app_localizations.dart';
-import '../../services/audio_store.dart';
 import '../home/widgets/episode_card.dart';
 import '../shared/audio_import_ui.dart';
 
@@ -25,14 +24,26 @@ class SettingsPage extends StatelessWidget {
         builder: (context, _) {
           final internal = library.internalCount;
           return ListView(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 72),
             children: [
-              _SectionTitle(l10n.settingsAudioSection),
+              _SectionTitle(l10n.settingsStorageSection),
               AudioFolderCard(
                 folder: library.audioFolder,
                 onPick: () => AudioImportUi.pickFolder(context),
-                onRescan: library.refreshAudio,
-                onClear: library.clearAudioFolder,
+                onRescan: () async {
+                  await library.refreshAudio();
+                  final synced = await annotations.syncNow();
+                  if (context.mounted && synced) {
+                    AudioImportUi.snack(
+                      context,
+                      l10n.notesFolderSynced(annotations.all.length),
+                    );
+                  }
+                },
+                onClear: () async {
+                  await library.clearAudioFolder();
+                  annotations.clearFolderState();
+                },
               ),
               const SizedBox(height: 10),
               Card(
@@ -97,27 +108,6 @@ class SettingsPage extends StatelessWidget {
                     ],
                   ],
                 ),
-              ),
-              const SizedBox(height: 20),
-              _SectionTitle(l10n.settingsNotesSection),
-              _NotesFolderCard(
-                folder: annotations.notesFolder,
-                onPick: () async {
-                  final count = await annotations.pickNotesFolder();
-                  if (context.mounted && count != null) {
-                    AudioImportUi.snack(context, l10n.notesFolderSynced(count));
-                  }
-                },
-                onSync: () async {
-                  final ok = await annotations.syncNow();
-                  if (context.mounted && ok) {
-                    AudioImportUi.snack(
-                      context,
-                      l10n.notesFolderSynced(annotations.all.length),
-                    );
-                  }
-                },
-                onClear: annotations.clearNotesFolder,
               ),
               const SizedBox(height: 20),
               _SectionTitle(l10n.settingsReaderSection),
@@ -251,136 +241,42 @@ class SettingsPage extends StatelessWidget {
               const SizedBox(height: 20),
               _SectionTitle(l10n.settingsAboutSection),
               Card(
-                child: Column(
-                  children: [
-                    ListTile(
-                      leading: const Icon(Icons.info_outline, color: accent),
+                child: ListTile(
+                  leading: const Icon(Icons.info_outline, color: accent),
+                  title: Text(l10n.aboutTitle),
+                  onTap: () => showDialog<void>(
+                    context: context,
+                    builder: (dialogContext) => AlertDialog(
                       title: Text(l10n.aboutTitle),
-                      onTap: () => showDialog<void>(
-                        context: context,
-                        builder: (dialogContext) => AlertDialog(
-                          title: Text(l10n.aboutTitle),
-                          content: Text(
-                            l10n.aboutBody,
-                            style: const TextStyle(fontSize: 14, height: 1.8),
-                          ),
-                          actions: [
-                            FilledButton(
-                              onPressed: () =>
-                                  Navigator.of(dialogContext).pop(),
-                              child: Text(l10n.ok),
-                            ),
-                          ],
+                      content: Text(
+                        l10n.aboutBody,
+                        style: const TextStyle(fontSize: 14, height: 1.8),
+                      ),
+                      actions: [
+                        TextButton(
+                          onPressed: () {
+                            Navigator.of(dialogContext).pop();
+                            Navigator.of(context).push(
+                              MaterialPageRoute<void>(
+                                builder: (_) =>
+                                    LicensePage(applicationName: l10n.appName),
+                              ),
+                            );
+                          },
+                          child: Text(l10n.fontLicenses),
                         ),
-                      ),
-                    ),
-                    const Divider(height: 1, color: line),
-                    ListTile(
-                      leading: const Icon(
-                        Icons.description_outlined,
-                        color: accent,
-                      ),
-                      title: Text(l10n.fontLicenses),
-                      onTap: () => Navigator.of(context).push(
-                        MaterialPageRoute<void>(
-                          builder: (_) =>
-                              LicensePage(applicationName: l10n.appName),
+                        FilledButton(
+                          onPressed: () => Navigator.of(dialogContext).pop(),
+                          child: Text(l10n.ok),
                         ),
-                      ),
+                      ],
                     ),
-                  ],
+                  ),
                 ),
               ),
             ],
           );
         },
-      ),
-    );
-  }
-}
-
-class _NotesFolderCard extends StatelessWidget {
-  const _NotesFolderCard({
-    required this.folder,
-    required this.onPick,
-    required this.onSync,
-    required this.onClear,
-  });
-
-  final SafFolderInfo? folder;
-  final VoidCallback onPick;
-  final VoidCallback onSync;
-  final VoidCallback onClear;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final selected = folder;
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(14),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                const Icon(Icons.bookmarks_outlined, color: accent, size: 22),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    l10n.notesFolderTitle,
-                    style: const TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                      color: accentDark,
-                    ),
-                  ),
-                ),
-                if (selected != null) ...[
-                  IconButton(
-                    tooltip: l10n.syncNow,
-                    visualDensity: VisualDensity.compact,
-                    onPressed: onSync,
-                    icon: const Icon(Icons.sync, size: 20, color: accent),
-                  ),
-                  IconButton(
-                    tooltip: l10n.clearFolder,
-                    visualDensity: VisualDensity.compact,
-                    onPressed: onClear,
-                    icon: const Icon(Icons.close, size: 20, color: muted),
-                  ),
-                ],
-              ],
-            ),
-            const SizedBox(height: 6),
-            if (selected == null)
-              Text(
-                l10n.notesFolderUnset,
-                style: const TextStyle(fontSize: 13, height: 1.6, color: muted),
-              )
-            else
-              Text(
-                selected.displayPath,
-                textDirection: TextDirection.ltr,
-                style: const TextStyle(
-                  fontSize: 13,
-                  height: 1.5,
-                  color: Color(0xFF5A4832),
-                ),
-              ),
-            const SizedBox(height: 10),
-            Align(
-              alignment: AlignmentDirectional.centerEnd,
-              child: FilledButton.tonalIcon(
-                onPressed: onPick,
-                icon: const Icon(Icons.create_new_folder_outlined, size: 18),
-                label: Text(
-                  selected == null ? l10n.chooseFolder : l10n.changeFolder,
-                ),
-              ),
-            ),
-          ],
-        ),
       ),
     );
   }

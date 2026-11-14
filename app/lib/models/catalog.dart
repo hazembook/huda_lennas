@@ -13,6 +13,7 @@ class EpisodeInfo {
     required this.words,
     required this.alignable,
     required this.audioHint,
+    this.audioUrls = const [],
   });
 
   final String id;
@@ -26,12 +27,15 @@ class EpisodeInfo {
   final int words;
   final int alignable;
   final String audioHint;
+  final List<String> audioUrls;
 
   String get surahId => id.split('/').first;
   String get episodeNumber => id.split('/').last;
   String get shortTitle => topic.isEmpty ? title : topic;
+  bool get canDownload => audioUrls.isNotEmpty;
 
   factory EpisodeInfo.fromJson(Map<String, dynamic> json) {
+    final rawUrls = json['audio_urls'] as List<dynamic>? ?? const [];
     return EpisodeInfo(
       id: json['id'] as String,
       number: json['number'] as String,
@@ -44,6 +48,7 @@ class EpisodeInfo {
       words: json['words'] as int,
       alignable: json['alignable'] as int,
       audioHint: json['audio_hint'] as String? ?? '',
+      audioUrls: rawUrls.map((e) => e as String).toList(),
     );
   }
 }

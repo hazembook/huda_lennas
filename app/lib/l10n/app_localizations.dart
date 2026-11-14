@@ -145,7 +145,7 @@ abstract class AppLocalizations {
   /// Description shown in the about dialog.
   ///
   /// In ar, this message translates to:
-  /// **'قارئ صوتي لمجالس كتاب «هُدًى لِّلنَّاسِ». يعمل دون إنترنت: النص والتوقيتات مضمّنة في التطبيق، وملفات الصوت تُستورد من جهازك وتبقى في مساحة التطبيق الخاصة. لا يُرسل أي شيء إلى أي خادم.'**
+  /// **'قارئ صوتي ومُدوِّن فوائد لمجالس كتاب «هُدًى لِّلنَّاسِ». النص والتوقيتات مضمّنة في التطبيق، ويمكنك تحميل الصوتيات أو ربط مجلد محلي لحفظ الصوتيات والملاحظات في المسار الذي تختاره دون تتبع أو رفع بيانات لأي خادم.'**
   String get aboutBody;
 
   /// Button that opens the bundled font licenses.
@@ -211,7 +211,7 @@ abstract class AppLocalizations {
   /// No description provided for @footerNote.
   ///
   /// In ar, this message translates to:
-  /// **'التوقيتات مولّدة من الترجمة العربية التلقائية على يوتيوب، وقد تنحرف بعشرات الأجزاء من الثانية. النص المعروض هو التفريغ الأصلي، والصوت يُستورد من جهازك ولا يُرفع إلى أي خادم.'**
+  /// **'التوقيتات مولّدة من الترجمة العربية التلقائية على يوتيوب، وقد تنحرف بعشرات الأجزاء من الثانية. النص المعروض هو التفريغ الأصلي، وتُحفظ ملفاتك وملاحظاتك محلياً في المسار الذي تختاره.'**
   String get footerNote;
 
   /// No description provided for @readFilesFailed.
@@ -511,7 +511,7 @@ abstract class AppLocalizations {
   /// No description provided for @audioFolderTitle.
   ///
   /// In ar, this message translates to:
-  /// **'مجلد الصوتيات'**
+  /// **'مجلد التخزين'**
   String get audioFolderTitle;
 
   /// No description provided for @audioFolderUnset.
@@ -825,6 +825,72 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'بملاحظات فقط'**
   String get filterWithNotes;
+
+  /// No description provided for @settingsStorageSection.
+  ///
+  /// In ar, this message translates to:
+  /// **'التخزين والصوتيات'**
+  String get settingsStorageSection;
+
+  /// No description provided for @storageFolderUnset.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر مجلداً على جهازك ليحفظ التطبيق فيه الملاحظات (notes) والتنزيلات (downloads) والملفات المحلية (local).'**
+  String get storageFolderUnset;
+
+  /// No description provided for @chooseSubdirTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'مسار مجلد التطبيق'**
+  String get chooseSubdirTitle;
+
+  /// No description provided for @chooseSubdirBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم اختيار «{path}».\nهل تريد إنشاء مجلد «هدى_للناس» بداخله أم استخدام هذا المجلد مباشرة؟'**
+  String chooseSubdirBody(String path);
+
+  /// No description provided for @createAppSubdir.
+  ///
+  /// In ar, this message translates to:
+  /// **'إنشاء مجلد «هدى_للناس»'**
+  String get createAppSubdir;
+
+  /// No description provided for @useFolderDirectly.
+  ///
+  /// In ar, this message translates to:
+  /// **'استخدام المجلد مباشرة'**
+  String get useFolderDirectly;
+
+  /// No description provided for @downloadAudio.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحميل الصوت'**
+  String get downloadAudio;
+
+  /// No description provided for @downloadAll.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحميل الكل'**
+  String get downloadAll;
+
+  /// No description provided for @downloadingStatus.
+  ///
+  /// In ar, this message translates to:
+  /// **'جارٍ التحميل...'**
+  String get downloadingStatus;
+
+  /// No description provided for @downloadSuccess.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم تحميل صوت {council}.'**
+  String downloadSuccess(String council);
+
+  /// No description provided for @downloadFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر التحميل: {error}'**
+  String downloadFailed(String error);
 }
 
 class _AppLocalizationsDelegate
