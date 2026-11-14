@@ -9,6 +9,7 @@ import 'core/app_scope.dart';
 import 'core/palette.dart';
 import 'l10n/app_localizations.dart';
 import 'services/audio_handler.dart';
+import 'state/annotation_controller.dart';
 import 'state/library_controller.dart';
 import 'state/playback_controller.dart';
 import 'ui/home/home_page.dart';
@@ -45,6 +46,7 @@ Future<void> main() async {
 
   final handler = await initAudioService(strings.notificationChannelName);
   final library = LibraryController()..init();
+  final annotations = AnnotationController()..init();
   final playback = PlaybackController(
     handler: handler,
     appName: strings.appName,
@@ -52,14 +54,22 @@ Future<void> main() async {
   );
   await playback.loadSettings();
 
-  runApp(HudaApp(library: library, playback: playback));
+  runApp(
+    HudaApp(library: library, playback: playback, annotations: annotations),
+  );
 }
 
 class HudaApp extends StatelessWidget {
-  const HudaApp({super.key, required this.library, required this.playback});
+  const HudaApp({
+    super.key,
+    required this.library,
+    required this.playback,
+    required this.annotations,
+  });
 
   final LibraryController library;
   final PlaybackController playback;
+  final AnnotationController annotations;
 
   @override
   Widget build(BuildContext context) {
@@ -72,6 +82,7 @@ class HudaApp extends StatelessWidget {
     return AppScope(
       library: library,
       playback: playback,
+      annotations: annotations,
       child: MaterialApp(
         onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
         debugShowCheckedModeBanner: false,

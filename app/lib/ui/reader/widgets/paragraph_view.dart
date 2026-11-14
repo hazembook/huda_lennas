@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 
 import '../../../core/palette.dart';
+import '../../../models/annotation.dart';
 import '../../../models/episode_data.dart';
 
 class WordSpanRange {
@@ -25,7 +26,11 @@ class ParagraphView extends StatefulWidget {
     required this.textKey,
     required this.currentWordListenable,
     required this.fontSize,
+    required this.annotations,
+    this.selectionStart,
+    this.selectionEnd,
     required this.onWordTap,
+    required this.onWordLongPress,
   });
 
   final List<WordTiming> words;
@@ -34,7 +39,11 @@ class ParagraphView extends StatefulWidget {
   final GlobalKey textKey;
   final ValueNotifier<int> currentWordListenable;
   final double fontSize;
-  final ValueChanged<double> onWordTap;
+  final List<TextAnnotation> annotations;
+  final int? selectionStart;
+  final int? selectionEnd;
+  final ValueChanged<int> onWordTap;
+  final ValueChanged<int> onWordLongPress;
 
   @override
   State<ParagraphView> createState() => _ParagraphViewState();
@@ -79,59 +88,114 @@ class _ParagraphViewState extends State<ParagraphView> {
     }
   }
 
-  void _handleTap(TapUpDetails details) {
+  int? _wordIndexAt(Offset localPosition) {
     final render = widget.textKey.currentContext?.findRenderObject();
-    if (render is! RenderParagraph) return;
-    final offset = render.getPositionForOffset(details.localPosition).offset;
+    if (render is! RenderParagraph) return null;
+    final offset = render.getPositionForOffset(localPosition).offset;
 
     for (final range in widget.ranges) {
       if (offset >= range.start && offset <= range.end) {
-        final word = widget.words[range.wordIndex];
-        if (word.alignable) widget.onWordTap(word.start);
-        return;
+        return range.wordIndex;
       }
     }
     for (final range in widget.ranges) {
       if (offset == range.end + 1) {
-        final word = widget.words[range.wordIndex];
-        if (word.alignable) widget.onWordTap(word.start);
-        return;
+        return range.wordIndex;
       }
     }
+    return null;
+  }
+
+  TextAnnotation? _annotationAt(int wordIndex) {
+    for (final ann in widget.annotations) {
+      if (wordIndex >= ann.startWord && wordIndex <= ann.endWord) {
+        return ann;
+      }
+    }
+    return null;
   }
 
   @override
   Widget build(BuildContext context) {
+    final selStart = widget.selectionStart;
+    final selEnd = widget.selectionEnd;
+
     final spans = <InlineSpan>[];
     for (var i = 0; i < widget.ranges.length; i++) {
       final range = widget.ranges[i];
       final word = widget.words[range.wordIndex];
       final display = word.text == '*' ? '۝' : word.text;
       final active = range.wordIndex == _activeWord;
+      final selected =
+          selStart != null &&
+          selEnd != null &&
+          range.wordIndex >= selStart &&
+          range.wordIndex <= selEnd;
+      final ann = _annotationAt(range.wordIndex);
+
+      final Color? bg;
+      if (active) {
+        bg = highlight;
+      } else if (selected) {
+        bg = selectionFill;
+      } else if (ann != null) {
+        bg = noteHighlightColors[ann.colorIndex % noteHighlightColors.length];
+      } else {
+        bg = null;
+      }
 
       TextStyle? style;
       if (word.text == '*') {
         style = TextStyle(
           fontSize: widget.fontSize - 1,
           color: const Color(0xFFB08A55),
+          backgroundColor: bg,
         );
-      } else if (!word.alignable || active) {
+      } else if (!word.alignable || bg != null || (ann?.hasNote ?? false)) {
         style = TextStyle(
           color: word.alignable ? ink : const Color(0xFF8A6A3F),
-          backgroundColor: active ? highlight : null,
+          backgroundColor: bg,
           fontWeight: active ? FontWeight.bold : FontWeight.normal,
+          decoration: (ann?.hasNote ?? false)
+              ? TextDecoration.underline
+              : TextDecoration.none,
+          decorationColor: accentDark,
+          decorationThickness: 1.6,
         );
       }
 
       spans.add(TextSpan(text: display, style: style));
       if (i < widget.ranges.length - 1) {
-        spans.add(const TextSpan(text: ' '));
+        final nextSelected =
+            selStart != null &&
+            selEnd != null &&
+            (range.wordIndex + 1) >= selStart &&
+            (range.wordIndex + 1) <= selEnd;
+        final nextAnn = _annotationAt(range.wordIndex + 1);
+        final spaceBg = (selected && nextSelected)
+            ? selectionFill
+            : (ann != null && nextAnn?.id == ann.id)
+            ? noteHighlightColors[ann.colorIndex % noteHighlightColors.length]
+            : null;
+        spans.add(
+          TextSpan(
+            text: ' ',
+            style: spaceBg == null ? null : TextStyle(backgroundColor: spaceBg),
+          ),
+        );
       }
     }
 
     final textWidget = GestureDetector(
       behavior: HitTestBehavior.opaque,
-      onTapUp: _handleTap,
+      onTapUp: (details) {
+        final wordIndex = _wordIndexAt(details.localPosition);
+        if (wordIndex != null) widget.onWordTap(wordIndex);
+      },
+      onLongPressStart: (details) {
+        final wordIndex = _wordIndexAt(details.localPosition);
+        if (wordIndex != null) widget.onWordLongPress(wordIndex);
+      },
       child: Text.rich(
         TextSpan(
           style: TextStyle(fontSize: widget.fontSize, height: 1.75, color: ink),

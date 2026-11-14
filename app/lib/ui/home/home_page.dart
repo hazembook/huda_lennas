@@ -5,6 +5,7 @@ import '../../core/app_scope.dart';
 import '../../core/palette.dart';
 import '../../l10n/app_localizations.dart';
 import '../../models/catalog.dart';
+import '../notes/notes_page.dart';
 import '../reader/reader_page.dart';
 import '../settings/settings_page.dart';
 import '../shared/audio_import_ui.dart';
@@ -205,6 +206,13 @@ class _HomePageState extends State<HomePage> {
           ],
         ),
         actions: [
+          IconButton(
+            tooltip: l10n.notesTitle,
+            onPressed: () => Navigator.of(
+              context,
+            ).push(MaterialPageRoute<void>(builder: (_) => const NotesPage())),
+            icon: const Icon(Icons.bookmarks_outlined),
+          ),
           IconButton(
             tooltip: l10n.settingsTitle,
             onPressed: () => Navigator.of(context).push(

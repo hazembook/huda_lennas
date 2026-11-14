@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 
+import '../state/annotation_controller.dart';
 import '../state/library_controller.dart';
 import '../state/playback_controller.dart';
 
@@ -8,11 +9,13 @@ class AppScope extends InheritedWidget {
     super.key,
     required this.library,
     required this.playback,
+    required this.annotations,
     required super.child,
   });
 
   final LibraryController library;
   final PlaybackController playback;
+  final AnnotationController annotations;
 
   static AppScope of(BuildContext context) {
     final scope = context.dependOnInheritedWidgetOfExactType<AppScope>();
@@ -22,5 +25,7 @@ class AppScope extends InheritedWidget {
 
   @override
   bool updateShouldNotify(covariant AppScope oldWidget) =>
-      library != oldWidget.library || playback != oldWidget.playback;
+      library != oldWidget.library ||
+      playback != oldWidget.playback ||
+      annotations != oldWidget.annotations;
 }

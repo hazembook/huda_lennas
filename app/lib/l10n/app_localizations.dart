@@ -621,6 +621,126 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'﴿سَبَّحَ لِلَّهِ مَا فِي السَّمَاوَاتِ وَالْأَرْضِ﴾'**
   String get readerFontPreview;
+
+  /// No description provided for @notesTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الفوائد والملاحظات'**
+  String get notesTitle;
+
+  /// No description provided for @episodeNotesTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملاحظات المجلس'**
+  String get episodeNotesTitle;
+
+  /// No description provided for @selectSentence.
+  ///
+  /// In ar, this message translates to:
+  /// **'الجملة'**
+  String get selectSentence;
+
+  /// No description provided for @selectParagraph.
+  ///
+  /// In ar, this message translates to:
+  /// **'الفقرة'**
+  String get selectParagraph;
+
+  /// No description provided for @addNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملاحظة'**
+  String get addNote;
+
+  /// No description provided for @editNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل الملاحظة'**
+  String get editNote;
+
+  /// No description provided for @noteHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'اكتب فائدتك أو خاطرتك هنا...'**
+  String get noteHint;
+
+  /// No description provided for @save.
+  ///
+  /// In ar, this message translates to:
+  /// **'حفظ'**
+  String get save;
+
+  /// No description provided for @copyText.
+  ///
+  /// In ar, this message translates to:
+  /// **'نسخ'**
+  String get copyText;
+
+  /// No description provided for @copiedText.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم نسخ النص.'**
+  String get copiedText;
+
+  /// No description provided for @listenHere.
+  ///
+  /// In ar, this message translates to:
+  /// **'استماع'**
+  String get listenHere;
+
+  /// No description provided for @highlightSaved.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم حفظ التمييز.'**
+  String get highlightSaved;
+
+  /// No description provided for @noteSaved.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم حفظ الملاحظة.'**
+  String get noteSaved;
+
+  /// No description provided for @noteDeleted.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم حذف الملاحظة.'**
+  String get noteDeleted;
+
+  /// No description provided for @removeHighlight.
+  ///
+  /// In ar, this message translates to:
+  /// **'إزالة التمييز'**
+  String get removeHighlight;
+
+  /// No description provided for @noNotesYet.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد تمييزات أو ملاحظات بعد.\nاضغط مطولاً على أي كلمة أثناء القراءة لتمييزها أو تدوين فائدة.'**
+  String get noNotesYet;
+
+  /// No description provided for @searchNotesHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابحث في الملاحظات والنصوص...'**
+  String get searchNotesHint;
+
+  /// No description provided for @exportMarkdown.
+  ///
+  /// In ar, this message translates to:
+  /// **'نسخ الكل (Markdown)'**
+  String get exportMarkdown;
+
+  /// No description provided for @exportedNotes.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم نسخ جميع الفوائد إلى الحافظة.'**
+  String get exportedNotes;
+
+  /// No description provided for @audioMissingForNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'استورد أو اربط ملف صوت هذا المجلس أولاً لفتحه.'**
+  String get audioMissingForNote;
 }
 
 class _AppLocalizationsDelegate

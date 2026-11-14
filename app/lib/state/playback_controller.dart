@@ -91,7 +91,11 @@ class PlaybackController extends ChangeNotifier {
 
   double _seconds(Duration d) => d.inMilliseconds / 1000.0;
 
-  Future<void> openEpisode(EpisodeInfo episode, String audioPath) async {
+  Future<void> openEpisode(
+    EpisodeInfo episode,
+    String audioPath, {
+    int? initialWord,
+  }) async {
     final ticket = ++_loadTicket;
     loading = true;
     error = null;
@@ -112,11 +116,20 @@ class PlaybackController extends ChangeNotifier {
       );
       if (ticket != _loadTicket) return;
 
-      final savedMs = _prefs?.getInt('pos:${episode.id}') ?? 0;
       final approxMaxMs = (episode.contentEnd * 1000).round();
-      final initialPos = (savedMs > 2000 && savedMs < approxMaxMs - 2000)
-          ? Duration(milliseconds: savedMs)
-          : Duration.zero;
+      final Duration initialPos;
+      if (initialWord != null &&
+          initialWord >= 0 &&
+          initialWord < data.words.length) {
+        initialPos = Duration(
+          milliseconds: (data.words[initialWord].start * 1000).round(),
+        );
+      } else {
+        final savedMs = _prefs?.getInt('pos:${episode.id}') ?? 0;
+        initialPos = (savedMs > 2000 && savedMs < approxMaxMs - 2000)
+            ? Duration(milliseconds: savedMs)
+            : Duration.zero;
+      }
 
       await _enqueue(() async {
         if (ticket != _loadTicket) return;
@@ -176,15 +189,21 @@ class PlaybackController extends ChangeNotifier {
     return !(result.isDenied || result.isPermanentlyDenied);
   }
 
-  Future<void> togglePlay({VoidCallback? onPermissionDenied}) async {
-    if (handler.playing) {
-      await handler.pause();
-      return;
-    }
+  Future<void> pause() => handler.pause();
+
+  Future<void> play({VoidCallback? onPermissionDenied}) async {
     final ok = await ensureNotificationPermission();
     if (!ok) onPermissionDenied?.call();
     await handler.play();
     followTick.value++;
+  }
+
+  Future<void> togglePlay({VoidCallback? onPermissionDenied}) async {
+    if (handler.playing) {
+      await pause();
+      return;
+    }
+    await play(onPermissionDenied: onPermissionDenied);
   }
 
   Future<void> seekToSeconds(

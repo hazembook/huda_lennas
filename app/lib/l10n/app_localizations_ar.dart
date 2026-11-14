@@ -354,4 +354,66 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get readerFontPreview =>
       '﴿سَبَّحَ لِلَّهِ مَا فِي السَّمَاوَاتِ وَالْأَرْضِ﴾';
+
+  @override
+  String get notesTitle => 'الفوائد والملاحظات';
+
+  @override
+  String get episodeNotesTitle => 'ملاحظات المجلس';
+
+  @override
+  String get selectSentence => 'الجملة';
+
+  @override
+  String get selectParagraph => 'الفقرة';
+
+  @override
+  String get addNote => 'ملاحظة';
+
+  @override
+  String get editNote => 'تعديل الملاحظة';
+
+  @override
+  String get noteHint => 'اكتب فائدتك أو خاطرتك هنا...';
+
+  @override
+  String get save => 'حفظ';
+
+  @override
+  String get copyText => 'نسخ';
+
+  @override
+  String get copiedText => 'تم نسخ النص.';
+
+  @override
+  String get listenHere => 'استماع';
+
+  @override
+  String get highlightSaved => 'تم حفظ التمييز.';
+
+  @override
+  String get noteSaved => 'تم حفظ الملاحظة.';
+
+  @override
+  String get noteDeleted => 'تم حذف الملاحظة.';
+
+  @override
+  String get removeHighlight => 'إزالة التمييز';
+
+  @override
+  String get noNotesYet =>
+      'لا توجد تمييزات أو ملاحظات بعد.\nاضغط مطولاً على أي كلمة أثناء القراءة لتمييزها أو تدوين فائدة.';
+
+  @override
+  String get searchNotesHint => 'ابحث في الملاحظات والنصوص...';
+
+  @override
+  String get exportMarkdown => 'نسخ الكل (Markdown)';
+
+  @override
+  String get exportedNotes => 'تم نسخ جميع الفوائد إلى الحافظة.';
+
+  @override
+  String get audioMissingForNote =>
+      'استورد أو اربط ملف صوت هذا المجلس أولاً لفتحه.';
 }

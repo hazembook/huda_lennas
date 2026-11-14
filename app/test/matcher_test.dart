@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:huda_reader/models/annotation.dart';
 import 'package:huda_reader/models/catalog.dart';
 import 'package:huda_reader/models/episode_data.dart';
 import 'package:huda_reader/services/audio_store.dart';
@@ -147,6 +148,33 @@ void main() {
 
     test('skips non-alignable words when searching backwards', () {
       expect(data.wordIndexAt(11.8), 0);
+    });
+  });
+
+  group('TextAnnotation', () {
+    test('round-trips JSON and formats Markdown export', () {
+      final item = TextAnnotation(
+        id: '1',
+        episodeId: '57-alhadid/01',
+        episodeTitle: 'المجلس الأول: تفسير صدر سورة الحديد',
+        startWord: 10,
+        endWord: 14,
+        paragraphIndex: 1,
+        timestampSeconds: 125.0,
+        excerpt: 'تأمل في سورة الحديد',
+        colorIndex: 0,
+        note: 'فائدة مهمة',
+        updatedAt: DateTime.utc(2026, 11, 14),
+      );
+      final decoded = TextAnnotation.fromJson(item.toJson());
+      expect(decoded.excerpt, item.excerpt);
+      expect(decoded.note, item.note);
+      expect(decoded.startWord, 10);
+
+      final md = annotationsToMarkdown([decoded]);
+      expect(md, contains('## المجلس الأول: تفسير صدر سورة الحديد'));
+      expect(md, contains('> تأمل في سورة الحديد (2:05)'));
+      expect(md, contains('فائدة مهمة'));
     });
   });
 }
