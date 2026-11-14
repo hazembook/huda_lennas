@@ -1,0 +1,391 @@
+{
+  "@@locale": "ar",
+  "appTitle": "هُدًى لِّلنَّاسِ — القراءة الصوتية",
+  "@appTitle": {
+    "description": "Application title."
+  },
+  "appName": "هُدًى لِّلنَّاسِ",
+  "@appName": {
+    "description": "Short application name."
+  },
+  "appSubtitle": "القراءة الصوتية",
+  "@appSubtitle": {
+    "description": "Subtitle under the application name."
+  },
+  "notificationChannelName": "تشغيل الصوت",
+  "@notificationChannelName": {
+    "description": "Android media notification channel name."
+  },
+  "artistName": "د. أحمد عبد المنعم",
+  "@artistName": {
+    "description": "Author name shown in the media notification."
+  },
+  "importAudioTooltip": "استيراد الصوت",
+  "@importAudioTooltip": {
+    "description": "Tooltip for the import button."
+  },
+  "aboutTooltip": "حول التطبيق",
+  "@aboutTooltip": {
+    "description": "Tooltip for the about button."
+  },
+  "aboutTitle": "حول التطبيق",
+  "@aboutTitle": {
+    "description": "Title of the about dialog."
+  },
+  "aboutBody": "قارئ صوتي ومُدوِّن فوائد لمجالس كتاب «هُدًى لِّلنَّاسِ». النص والتوقيتات مضمّنة في التطبيق، ويمكنك تحميل الصوتيات أو ربط مجلد محلي لحفظ الصوتيات والملاحظات في المسار الذي تختاره دون تتبع أو رفع بيانات لأي خادم.",
+  "@aboutBody": {
+    "description": "Description shown in the about dialog."
+  },
+  "fontLicenses": "تراخيص الخطوط",
+  "@fontLicenses": {
+    "description": "Button that opens the bundled font licenses."
+  },
+  "loadFailed": "تعذّر تحميل بيانات الكتاب.\n{error}",
+  "@loadFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "retry": "إعادة المحاولة",
+  "noData": "لا توجد بيانات.",
+  "episodeCount": "{count, plural, one{مجلس واحد} other{{count} مجالس}}",
+  "@episodeCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "introTitle": "استمع وتابع الكلمات",
+  "introBody": "التطبيق يعمل دون إنترنت. استورد ملفات الصوت من جهازك مرة واحدة، ثم اضغط على أي كلمة للانتقال إلى موضعها في التسجيل. المستورد: {ready} من {total} مجالس.",
+  "@introBody": {
+    "placeholders": {
+      "ready": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "statusReady": "جاهز للاستماع",
+  "statusNeedsAudio": "يحتاج ملف صوت",
+  "wordsCount": "{count, plural, one{كلمة واحدة} other{{count} كلمة}}",
+  "@wordsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "footerNote": "التوقيتات مولّدة من الترجمة العربية التلقائية على يوتيوب، وقد تنحرف بعشرات الأجزاء من الثانية. النص المعروض هو التفريغ الأصلي، وتُحفظ ملفاتك وملاحظاتك محلياً في المسار الذي تختاره.",
+  "readFilesFailed": "تعذّر قراءة الملفات المختارة.",
+  "assignDialogTitle": "توزيع الملفات على المجالس",
+  "assignDialogBody": "لم نتعرف على بعض الملفات تلقائياً. اختر المجلس المناسب لكل ملف، أو تجاهله.",
+  "assignMismatch": "اسم الملف يطابق {council}.",
+  "@assignMismatch": {
+    "description": "Warning under a file whose name matches a different episode.",
+    "placeholders": {
+      "council": {
+        "type": "String"
+      }
+    }
+  },
+  "assignConflictTitle": "تأكيد ربط الملف",
+  "@assignConflictTitle": {
+    "description": "Title of the dialog shown when a filename conflicts with the chosen episode."
+  },
+  "assignConflictBody": "اسم الملف «{file}» يطابق {suggested}، لكنك فتحت {chosen}. هل تريد استيراده لهذا المجلس؟",
+  "@assignConflictBody": {
+    "placeholders": {
+      "file": {
+        "type": "String"
+      },
+      "suggested": {
+        "type": "String"
+      },
+      "chosen": {
+        "type": "String"
+      }
+    }
+  },
+  "durationMismatchTitle": "تحقق من ملف الصوت",
+  "durationMismatchNameConflict": "اسم الملف «{file}» يطابق {suggested}.",
+  "@durationMismatchNameConflict": {
+    "placeholders": {
+      "file": {
+        "type": "String"
+      },
+      "suggested": {
+        "type": "String"
+      }
+    }
+  },
+  "durationMismatchLength": "مدة الملف {actual} تختلف عن المدة المتوقعة لـ{chosen} ({expected}).",
+  "@durationMismatchLength": {
+    "placeholders": {
+      "actual": {
+        "type": "String"
+      },
+      "chosen": {
+        "type": "String"
+      },
+      "expected": {
+        "type": "String"
+      }
+    }
+  },
+  "durationMismatchMatch": "هذه المدة تطابق {suggested}.",
+  "@durationMismatchMatch": {
+    "placeholders": {
+      "suggested": {
+        "type": "String"
+      }
+    }
+  },
+  "switchToEpisode": "الربط بـ{council}",
+  "@switchToEpisode": {
+    "placeholders": {
+      "council": {
+        "type": "String"
+      }
+    }
+  },
+  "importAnyway": "استيراد رغم الاختلاف",
+  "ignoreFile": "تجاهل هذا الملف",
+  "cancel": "إلغاء",
+  "import": "استيراد",
+  "importing": "جارٍ استيراد الصوت...",
+  "importFailed": "فشل الاستيراد: {error}",
+  "@importFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "importNone": "لم يتم استيراد أي ملف.",
+  "importSuccess": "{count, plural, one{تم استيراد ملف واحد بنجاح.} other{تم استيراد {count} ملفات بنجاح.}}",
+  "@importSuccess": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "importWarningsTitle": "تنبيهات الاستيراد",
+  "ok": "حسناً",
+  "noAudioTitle": "{council} — بلا صوت",
+  "@noAudioTitle": {
+    "placeholders": {
+      "council": {
+        "type": "String"
+      }
+    }
+  },
+  "noAudioBody": "لم يتم استيراد ملف صوت لهذا المجلس بعد. اختر ملفاً من جهازك ليبدأ التشغيل.",
+  "chooseFile": "اختيار ملف",
+  "replaceAudio": "استبدال ملف الصوت",
+  "importEpisodeAudio": "استيراد ملف الصوت",
+  "deleteAudio": "حذف الصوت من الجهاز",
+  "deleteAudioTitle": "حذف ملف الصوت؟",
+  "deleteAudioBody": "سيُحذف الملف من مساحة التطبيق. يمكنك استيراده مرة أخرى في أي وقت.",
+  "delete": "حذف",
+  "warningUnreadable": "تعذّر قراءة الملف: {name}",
+  "@warningUnreadable": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "warningNoMatch": "لم يُطابق أي مجلس: {name}",
+  "@warningNoMatch": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "warningDuplicate": "أكثر من ملف للمجلس {number}: {name}",
+  "@warningDuplicate": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "warningShortAudio": "صوت {number} أقصر من التوقيتات ({actual} مقابل {expected})",
+  "@warningShortAudio": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      },
+      "actual": {
+        "type": "String"
+      },
+      "expected": {
+        "type": "String"
+      }
+    }
+  },
+  "warningLongAudio": "صوت {number} أطول من التوقيتات بكثير ({actual} مقابل {expected}). تأكد أنه يخص هذا المجلس.",
+  "@warningLongAudio": {
+    "description": "Warning when the imported audio is much longer than the timing data.",
+    "placeholders": {
+      "number": {
+        "type": "String"
+      },
+      "actual": {
+        "type": "String"
+      },
+      "expected": {
+        "type": "String"
+      }
+    }
+  },
+  "warningImportFailed": "فشل استيراد {name}: {error}",
+  "@warningImportFailed": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "followDisable": "إيقاف متابعة الكلمة",
+  "followEnable": "متابعة الكلمة",
+  "followPaused": "أُوقفت متابعة الكلمة أثناء التمرير.",
+  "@followPaused": {
+    "description": "Shown when scrolling pauses auto-follow."
+  },
+  "openFailed": "تعذّر فتح المجلس.",
+  "back": "رجوع",
+  "tapWordHint": "اضغط على أي كلمة للانتقال إلى موضعها في التسجيل.",
+  "speedTooltip": "سرعة التشغيل",
+  "rewind10": "تأخير 10 ثوان",
+  "play": "تشغيل",
+  "pause": "إيقاف مؤقت",
+  "forward10": "تقديم 10 ثوان",
+  "notificationsDenied": "لن تظهر أزرار التشغيل في شريط الإشعارات دون إذن الإشعارات.",
+  "@notificationsDenied": {
+    "description": "Shown when the user denies the notification permission."
+  },
+  "openSettings": "الإعدادات",
+  "@openSettings": {
+    "description": "Button that opens the system settings for the app."
+  },
+  "audioFolderTitle": "مجلد التخزين",
+  "audioFolderUnset": "لم يُحدّد مجلد بعد. اختر مجلد الصوتيات مرة واحدة ليقرأ التطبيق الملفات منه تلقائياً.",
+  "chooseFolder": "اختيار مجلد",
+  "changeFolder": "تغيير المجلد",
+  "rescanFolder": "إعادة فحص المجلد",
+  "clearFolder": "إلغاء ربط المجلد",
+  "folderMatchedCount": "{count, plural, zero{لم يُعثر على ملفات مطابقة في هذا المجلد.} one{تم ربط مجلس واحد من المجلد.} other{تم ربط {count} مجالس من المجلد.}}",
+  "@folderMatchedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sourceFromFolder": "مقروء من مجلد الصوتيات",
+  "settingsTitle": "الإعدادات",
+  "settingsAudioSection": "الصوتيات",
+  "settingsReaderSection": "القراءة",
+  "settingsAboutSection": "حول التطبيق",
+  "importAudioSubtitle": "اختيار ملف واحد أو عدة ملفات صوتية يدوياً",
+  "clearInternalAudio": "إزالة النسخ المستوردة داخلياً",
+  "clearInternalAudioSubtitle": "توجد {count, plural, one{نسخة واحدة} other{{count} نسخ}} داخل مساحة التطبيق",
+  "@clearInternalAudioSubtitle": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "clearInternalAudioConfirm": "سيُحذف الصوت المنسوخ داخل التطبيق. ستبقى ملفات مجلد الصوتيات الخارجي كما هي.",
+  "clearedInternalAudio": "تمت إزالة النسخ الداخلية.",
+  "readerFontSize": "حجم خط النص",
+  "readerFontPreview": "﴿سَبَّحَ لِلَّهِ مَا فِي السَّمَاوَاتِ وَالْأَرْضِ﴾",
+  "notesTitle": "الفوائد والملاحظات",
+  "episodeNotesTitle": "ملاحظات المجلس",
+  "selectSentence": "الجملة",
+  "selectParagraph": "الفقرة",
+  "addNote": "ملاحظة",
+  "editNote": "تعديل الملاحظة",
+  "noteHint": "اكتب فائدتك أو خاطرتك هنا...",
+  "save": "حفظ",
+  "copyText": "نسخ",
+  "copiedText": "تم نسخ النص.",
+  "listenHere": "استماع",
+  "highlightSaved": "تم حفظ التمييز.",
+  "noteSaved": "تم حفظ الملاحظة.",
+  "noteDeleted": "تم حذف الملاحظة.",
+  "removeHighlight": "إزالة التمييز",
+  "noNotesYet": "لا توجد تمييزات أو ملاحظات بعد.\nاضغط مطولاً على أي كلمة أثناء القراءة لتمييزها أو تدوين فائدة.",
+  "searchNotesHint": "ابحث في الملاحظات والنصوص...",
+  "exportMarkdown": "نسخ الكل (Markdown)",
+  "exportedNotes": "تم نسخ جميع الفوائد إلى الحافظة.",
+  "audioMissingForNote": "استورد أو اربط ملف صوت هذا المجلس أولاً لفتحه.",
+    "settingsNotesSection": "الملاحظات والنسخ الاحتياطي",
+  "notesFolderTitle": "مجلد الملاحظات",
+  "notesFolderUnset": "لم يُحدّد مجلد للملاحظات بعد. اختر مجلداً لحفظ ملاحظاتك تلقائياً بصيغتي JSON وMarkdown واستعادتها عند التثبيت الجديد.",
+  "notesFolderSynced": "تمت مزامنة الملاحظات ({count}).",
+  "@notesFolderSynced": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "syncNow": "مزامنة الآن",
+  "share": "مشاركة",
+  "lineHeightLabel": "تباعد الأسطر",
+  "defaultSpeedLabel": "سرعة التشغيل الافتراضية",
+  "pauseOnSelectLabel": "إيقاف الصوت عند تحديد النص",
+  "pauseOnSelectSub": "يوقف القراءة مؤقتاً أثناء تحديد كلمة أو جملة ثم يستأنفها",
+  "pauseOnNoteLabel": "إيقاف الصوت عند كتابة ملاحظة",
+  "pauseOnNoteSub": "يوقف القراءة تلقائياً أثناء فتح نافذة التدوين",
+  "filterAll": "الكل",
+  "filterWithNotes": "بملاحظات فقط",
+  "settingsStorageSection": "التخزين والصوتيات",
+  "storageFolderUnset": "اختر مجلداً على جهازك ليحفظ التطبيق فيه الملاحظات (notes) والتنزيلات (downloads) والملفات المحلية (local).",
+  "chooseSubdirTitle": "مسار مجلد التطبيق",
+  "chooseSubdirBody": "تم اختيار «{path}».\nهل تريد إنشاء مجلد «هدى_للناس» بداخله أم استخدام هذا المجلد مباشرة؟",
+  "@chooseSubdirBody": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "createAppSubdir": "إنشاء مجلد «هدى_للناس»",
+  "useFolderDirectly": "استخدام المجلد مباشرة",
+  "downloadAudio": "تحميل الصوت",
+  "downloadAll": "تحميل الكل",
+  "downloadingStatus": "جارٍ التحميل...",
+  "downloadSuccess": "تم تحميل صوت {council}.",
+  "@downloadSuccess": {
+    "placeholders": {
+      "council": {
+        "type": "String"
+      }
+    }
+  },
+  "downloadFailed": "تعذّر التحميل: {error}",
+  "@downloadFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  }
+}

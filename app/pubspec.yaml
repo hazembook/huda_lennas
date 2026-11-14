@@ -1,0 +1,44 @@
+name: huda_reader
+description: "Offline audio reader for هُدًى لِّلنَّاسِ."
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.13.7
+
+dependencies:
+  flutter:
+    sdk: flutter
+  cupertino_icons: ^1.0.8
+  just_audio: ^0.10.6
+  audio_service: ^0.18.19
+  file_picker: ^13.3.3
+  path_provider: ^2.1.6
+  shared_preferences: ^2.5.6
+  scrollable_positioned_list: ^0.3.8
+  path: ^1.9.1
+  flutter_localizations:
+    sdk: flutter
+  intl: ^0.20.3
+  permission_handler: ^12.0.1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  generate: true
+  uses-material-design: true
+
+  assets:
+    - assets/catalog.json
+    - assets/sync/57-alhadid/
+    - assets/fonts/OFL.txt
+
+  fonts:
+    - family: Amiri
+      fonts:
+        - asset: assets/fonts/Amiri-Regular.ttf
+        - asset: assets/fonts/Amiri-Bold.ttf
+          weight: 700
