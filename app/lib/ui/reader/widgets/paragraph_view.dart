@@ -26,6 +26,7 @@ class ParagraphView extends StatefulWidget {
     required this.textKey,
     required this.currentWordListenable,
     required this.fontSize,
+    required this.lineHeight,
     required this.annotations,
     this.selectionStart,
     this.selectionEnd,
@@ -39,6 +40,7 @@ class ParagraphView extends StatefulWidget {
   final GlobalKey textKey;
   final ValueNotifier<int> currentWordListenable;
   final double fontSize;
+  final double lineHeight;
   final List<TextAnnotation> annotations;
   final int? selectionStart;
   final int? selectionEnd;
@@ -159,28 +161,41 @@ class _ParagraphViewState extends State<ParagraphView> {
           decoration: (ann?.hasNote ?? false)
               ? TextDecoration.underline
               : TextDecoration.none,
-          decorationColor: accentDark,
-          decorationThickness: 1.6,
+          decorationColor: const Color(0x996B4220),
+          decorationThickness: 1.3,
         );
       }
 
       spans.add(TextSpan(text: display, style: style));
       if (i < widget.ranges.length - 1) {
+        final nextIdx = range.wordIndex + 1;
         final nextSelected =
             selStart != null &&
             selEnd != null &&
-            (range.wordIndex + 1) >= selStart &&
-            (range.wordIndex + 1) <= selEnd;
-        final nextAnn = _annotationAt(range.wordIndex + 1);
-        final spaceBg = (selected && nextSelected)
+            nextIdx >= selStart &&
+            nextIdx <= selEnd;
+        final nextAnn = _annotationAt(nextIdx);
+        final sameAnn = ann != null && nextAnn?.id == ann.id;
+        final Color? spaceBg = (selected && nextSelected)
             ? selectionFill
-            : (ann != null && nextAnn?.id == ann.id)
+            : sameAnn
             ? noteHighlightColors[ann.colorIndex % noteHighlightColors.length]
             : null;
+        final underlineSpace = sameAnn && ann.hasNote;
+
         spans.add(
           TextSpan(
             text: ' ',
-            style: spaceBg == null ? null : TextStyle(backgroundColor: spaceBg),
+            style: (spaceBg == null && !underlineSpace)
+                ? null
+                : TextStyle(
+                    backgroundColor: spaceBg,
+                    decoration: underlineSpace
+                        ? TextDecoration.underline
+                        : TextDecoration.none,
+                    decorationColor: const Color(0x996B4220),
+                    decorationThickness: 1.3,
+                  ),
           ),
         );
       }
@@ -198,7 +213,11 @@ class _ParagraphViewState extends State<ParagraphView> {
       },
       child: Text.rich(
         TextSpan(
-          style: TextStyle(fontSize: widget.fontSize, height: 1.75, color: ink),
+          style: TextStyle(
+            fontSize: widget.fontSize,
+            height: widget.lineHeight,
+            color: ink,
+          ),
           children: spans,
         ),
         key: widget.textKey,

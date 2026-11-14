@@ -21,6 +21,7 @@ class MainActivity : AudioServiceActivity() {
     private val ioExecutor = Executors.newSingleThreadExecutor()
     private val mainHandler = Handler(Looper.getMainLooper())
     private var pendingTreeResult: MethodChannel.Result? = null
+    private var pendingTreeKey: String? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -36,8 +37,9 @@ class MainActivity : AudioServiceActivity() {
         val crashFile = File(filesDir, "last_crash.txt")
         Thread.setDefaultUncaughtExceptionHandler { thread, throwable ->
             try {
-                val text = "Thread: ${thread.name}\n${Log.getStackTraceString(throwable)}"
-                crashFile.writeText(text)
+                crashFile.writeText(
+                    "Thread: ${thread.name}\n${Log.getStackTraceString(throwable)}"
+                )
             } catch (_: Exception) {
             }
             previous?.uncaughtException(thread, throwable)
@@ -79,12 +81,14 @@ class MainActivity : AudioServiceActivity() {
                         }
                     }
 
-                    "pickAudioFolder" -> {
+                    "pickSafFolder" -> {
                         if (pendingTreeResult != null) {
                             result.error("BUSY", "Folder picker already open", null)
                             return@setMethodCallHandler
                         }
+                        val key = keyForKind(call.argument<String>("kind"))
                         pendingTreeResult = result
+                        pendingTreeKey = key
                         val intent = Intent(Intent.ACTION_OPEN_DOCUMENT_TREE).apply {
                             addFlags(
                                 Intent.FLAG_GRANT_READ_URI_PERMISSION or
@@ -93,7 +97,7 @@ class MainActivity : AudioServiceActivity() {
                                     Intent.FLAG_GRANT_PREFIX_URI_PERMISSION
                             )
                             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                                val current = savedTreeUri()
+                                val current = savedTreeUri(key)
                                 if (current != null) {
                                     putExtra(DocumentsContract.EXTRA_INITIAL_URI, current)
                                 }
@@ -103,32 +107,38 @@ class MainActivity : AudioServiceActivity() {
                         startActivityForResult(intent, REQUEST_OPEN_TREE)
                     }
 
-                    "getAudioFolder" -> {
-                        val uri = savedTreeUri()
+                    "getSafFolder" -> {
+                        val key = keyForKind(call.argument<String>("kind"))
+                        val uri = savedTreeUri(key)
                         result.success(uri?.let { treeInfoMap(it) })
                     }
 
-                    "clearAudioFolder" -> {
-                        val uri = savedTreeUri()
+                    "clearSafFolder" -> {
+                        val key = keyForKind(call.argument<String>("kind"))
+                        val uri = savedTreeUri(key)
                         if (uri != null) {
-                            try {
-                                contentResolver.releasePersistableUriPermission(
-                                    uri,
-                                    Intent.FLAG_GRANT_READ_URI_PERMISSION or
-                                        Intent.FLAG_GRANT_WRITE_URI_PERMISSION
-                                )
-                            } catch (_: Exception) {
+                            val otherKey =
+                                if (key == KEY_AUDIO_TREE) KEY_NOTES_TREE else KEY_AUDIO_TREE
+                            if (savedTreeUri(otherKey) != uri) {
+                                try {
+                                    contentResolver.releasePersistableUriPermission(
+                                        uri,
+                                        Intent.FLAG_GRANT_READ_URI_PERMISSION or
+                                            Intent.FLAG_GRANT_WRITE_URI_PERMISSION
+                                    )
+                                } catch (_: Exception) {
+                                }
                             }
                         }
                         getSharedPreferences(PREFS_NAME, MODE_PRIVATE)
                             .edit()
-                            .remove(KEY_TREE_URI)
+                            .remove(key)
                             .apply()
                         result.success(null)
                     }
 
                     "listAudioFolderFiles" -> {
-                        val uri = savedTreeUri()
+                        val uri = savedTreeUri(KEY_AUDIO_TREE)
                         if (uri == null) {
                             result.success(emptyList<Map<String, String>>())
                             return@setMethodCallHandler
@@ -137,6 +147,51 @@ class MainActivity : AudioServiceActivity() {
                             val files = listTreeFiles(uri)
                             mainHandler.post { result.success(files) }
                         }
+                    }
+
+                    "writeSafFile" -> {
+                        val fileName = call.argument<String>("fileName")
+                        val mimeType = call.argument<String>("mimeType") ?: "text/plain"
+                        val content = call.argument<String>("content") ?: ""
+                        val treeUri = savedTreeUri(KEY_NOTES_TREE)
+                        if (treeUri == null || fileName.isNullOrEmpty()) {
+                            result.success(false)
+                            return@setMethodCallHandler
+                        }
+                        ioExecutor.execute {
+                            val ok = writeTreeFile(treeUri, fileName, mimeType, content)
+                            mainHandler.post { result.success(ok) }
+                        }
+                    }
+
+                    "readSafFile" -> {
+                        val fileName = call.argument<String>("fileName")
+                        val treeUri = savedTreeUri(KEY_NOTES_TREE)
+                        if (treeUri == null || fileName.isNullOrEmpty()) {
+                            result.success(null)
+                            return@setMethodCallHandler
+                        }
+                        ioExecutor.execute {
+                            val text = readTreeFile(treeUri, fileName)
+                            mainHandler.post { result.success(text) }
+                        }
+                    }
+
+                    "shareText" -> {
+                        val text = call.argument<String>("text") ?: ""
+                        val subject = call.argument<String>("subject")
+                        try {
+                            val intent = Intent(Intent.ACTION_SEND).apply {
+                                type = "text/plain"
+                                putExtra(Intent.EXTRA_TEXT, text)
+                                if (!subject.isNullOrEmpty()) {
+                                    putExtra(Intent.EXTRA_SUBJECT, subject)
+                                }
+                            }
+                            startActivity(Intent.createChooser(intent, subject))
+                        } catch (_: Exception) {
+                        }
+                        result.success(null)
                     }
 
                     "saveCrash" -> {
@@ -176,7 +231,9 @@ class MainActivity : AudioServiceActivity() {
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         if (requestCode == REQUEST_OPEN_TREE) {
             val pending = pendingTreeResult
+            val key = pendingTreeKey ?: KEY_AUDIO_TREE
             pendingTreeResult = null
+            pendingTreeKey = null
             if (resultCode != Activity.RESULT_OK || data?.data == null) {
                 pending?.success(null)
                 return
@@ -197,7 +254,7 @@ class MainActivity : AudioServiceActivity() {
             }
             getSharedPreferences(PREFS_NAME, MODE_PRIVATE)
                 .edit()
-                .putString(KEY_TREE_URI, treeUri.toString())
+                .putString(key, treeUri.toString())
                 .apply()
             pending?.success(treeInfoMap(treeUri))
             return
@@ -205,15 +262,18 @@ class MainActivity : AudioServiceActivity() {
         super.onActivityResult(requestCode, resultCode, data)
     }
 
-    private fun savedTreeUri(): Uri? {
+    private fun keyForKind(kind: String?): String =
+        if (kind == "notes") KEY_NOTES_TREE else KEY_AUDIO_TREE
+
+    private fun savedTreeUri(key: String): Uri? {
         val prefs = getSharedPreferences(PREFS_NAME, MODE_PRIVATE)
-        val raw = prefs.getString(KEY_TREE_URI, null) ?: return null
+        val raw = prefs.getString(key, null) ?: return null
         val uri = Uri.parse(raw)
         val stillGranted = contentResolver.persistedUriPermissions.any {
             it.uri == uri && it.isReadPermission
         }
         if (!stillGranted) {
-            prefs.edit().remove(KEY_TREE_URI).apply()
+            prefs.edit().remove(key).apply()
             return null
         }
         return uri
@@ -240,6 +300,70 @@ class MainActivity : AudioServiceActivity() {
             return if (rel.isEmpty()) "/storage/$volume" else "/storage/$volume/$rel"
         }
         return docId
+    }
+
+    private fun findChildDocumentUri(treeUri: Uri, displayName: String): Uri? {
+        val rootId = DocumentsContract.getTreeDocumentId(treeUri)
+        val childrenUri = DocumentsContract.buildChildDocumentsUriUsingTree(treeUri, rootId)
+        val projection = arrayOf(
+            DocumentsContract.Document.COLUMN_DOCUMENT_ID,
+            DocumentsContract.Document.COLUMN_DISPLAY_NAME,
+        )
+        contentResolver.query(childrenUri, projection, null, null, null)?.use { cursor ->
+            while (cursor.moveToNext()) {
+                val docId = cursor.getString(0) ?: continue
+                val name = cursor.getString(1) ?: continue
+                if (name == displayName) {
+                    return DocumentsContract.buildDocumentUriUsingTree(treeUri, docId)
+                }
+            }
+        }
+        return null
+    }
+
+    private fun writeTreeFile(
+        treeUri: Uri,
+        displayName: String,
+        mimeType: String,
+        content: String,
+    ): Boolean {
+        return try {
+            val existing = findChildDocumentUri(treeUri, displayName)
+            val targetUri = existing ?: DocumentsContract.createDocument(
+                contentResolver,
+                DocumentsContract.buildDocumentUriUsingTree(
+                    treeUri,
+                    DocumentsContract.getTreeDocumentId(treeUri),
+                ),
+                mimeType,
+                displayName,
+            ) ?: return false
+
+            val out = try {
+                contentResolver.openOutputStream(targetUri, "wt")
+            } catch (_: Exception) {
+                contentResolver.openOutputStream(targetUri, "rwt")
+            } ?: return false
+
+            out.use { stream ->
+                stream.write(content.toByteArray(Charsets.UTF_8))
+                stream.flush()
+            }
+            true
+        } catch (_: Exception) {
+            false
+        }
+    }
+
+    private fun readTreeFile(treeUri: Uri, displayName: String): String? {
+        return try {
+            val docUri = findChildDocumentUri(treeUri, displayName) ?: return null
+            contentResolver.openInputStream(docUri)?.bufferedReader(Charsets.UTF_8)?.use {
+                it.readText()
+            }
+        } catch (_: Exception) {
+            null
+        }
     }
 
     private fun listTreeFiles(treeUri: Uri): List<Map<String, String>> {
@@ -298,7 +422,8 @@ class MainActivity : AudioServiceActivity() {
     companion object {
         private const val REQUEST_OPEN_TREE = 4102
         private const val PREFS_NAME = "huda_saf_prefs"
-        private const val KEY_TREE_URI = "audio_tree_uri"
+        private const val KEY_AUDIO_TREE = "audio_tree_uri"
+        private const val KEY_NOTES_TREE = "notes_tree_uri"
 
         @Volatile
         private var crashHandlerInstalled = false

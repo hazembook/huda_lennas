@@ -334,5 +334,26 @@
   "searchNotesHint": "ابحث في الملاحظات والنصوص...",
   "exportMarkdown": "نسخ الكل (Markdown)",
   "exportedNotes": "تم نسخ جميع الفوائد إلى الحافظة.",
-  "audioMissingForNote": "استورد أو اربط ملف صوت هذا المجلس أولاً لفتحه."
+  "audioMissingForNote": "استورد أو اربط ملف صوت هذا المجلس أولاً لفتحه.",
+    "settingsNotesSection": "الملاحظات والنسخ الاحتياطي",
+  "notesFolderTitle": "مجلد الملاحظات",
+  "notesFolderUnset": "لم يُحدّد مجلد للملاحظات بعد. اختر مجلداً لحفظ ملاحظاتك تلقائياً بصيغتي JSON وMarkdown واستعادتها عند التثبيت الجديد.",
+  "notesFolderSynced": "تمت مزامنة الملاحظات ({count}).",
+  "@notesFolderSynced": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "syncNow": "مزامنة الآن",
+  "share": "مشاركة",
+  "lineHeightLabel": "تباعد الأسطر",
+  "defaultSpeedLabel": "سرعة التشغيل الافتراضية",
+  "pauseOnSelectLabel": "إيقاف الصوت عند تحديد النص",
+  "pauseOnSelectSub": "يوقف القراءة مؤقتاً أثناء تحديد كلمة أو جملة ثم يستأنفها",
+  "pauseOnNoteLabel": "إيقاف الصوت عند كتابة ملاحظة",
+  "pauseOnNoteSub": "يوقف القراءة تلقائياً أثناء فتح نافذة التدوين",
+  "filterAll": "الكل",
+  "filterWithNotes": "بملاحظات فقط"
 }

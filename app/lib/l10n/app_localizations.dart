@@ -741,6 +741,90 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'استورد أو اربط ملف صوت هذا المجلس أولاً لفتحه.'**
   String get audioMissingForNote;
+
+  /// No description provided for @settingsNotesSection.
+  ///
+  /// In ar, this message translates to:
+  /// **'الملاحظات والنسخ الاحتياطي'**
+  String get settingsNotesSection;
+
+  /// No description provided for @notesFolderTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'مجلد الملاحظات'**
+  String get notesFolderTitle;
+
+  /// No description provided for @notesFolderUnset.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم يُحدّد مجلد للملاحظات بعد. اختر مجلداً لحفظ ملاحظاتك تلقائياً بصيغتي JSON وMarkdown واستعادتها عند التثبيت الجديد.'**
+  String get notesFolderUnset;
+
+  /// No description provided for @notesFolderSynced.
+  ///
+  /// In ar, this message translates to:
+  /// **'تمت مزامنة الملاحظات ({count}).'**
+  String notesFolderSynced(int count);
+
+  /// No description provided for @syncNow.
+  ///
+  /// In ar, this message translates to:
+  /// **'مزامنة الآن'**
+  String get syncNow;
+
+  /// No description provided for @share.
+  ///
+  /// In ar, this message translates to:
+  /// **'مشاركة'**
+  String get share;
+
+  /// No description provided for @lineHeightLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'تباعد الأسطر'**
+  String get lineHeightLabel;
+
+  /// No description provided for @defaultSpeedLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'سرعة التشغيل الافتراضية'**
+  String get defaultSpeedLabel;
+
+  /// No description provided for @pauseOnSelectLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'إيقاف الصوت عند تحديد النص'**
+  String get pauseOnSelectLabel;
+
+  /// No description provided for @pauseOnSelectSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'يوقف القراءة مؤقتاً أثناء تحديد كلمة أو جملة ثم يستأنفها'**
+  String get pauseOnSelectSub;
+
+  /// No description provided for @pauseOnNoteLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'إيقاف الصوت عند كتابة ملاحظة'**
+  String get pauseOnNoteLabel;
+
+  /// No description provided for @pauseOnNoteSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'يوقف القراءة تلقائياً أثناء فتح نافذة التدوين'**
+  String get pauseOnNoteSub;
+
+  /// No description provided for @filterAll.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكل'**
+  String get filterAll;
+
+  /// No description provided for @filterWithNotes.
+  ///
+  /// In ar, this message translates to:
+  /// **'بملاحظات فقط'**
+  String get filterWithNotes;
 }
 
 class _AppLocalizationsDelegate

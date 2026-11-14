@@ -416,4 +416,50 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get audioMissingForNote =>
       'استورد أو اربط ملف صوت هذا المجلس أولاً لفتحه.';
+
+  @override
+  String get settingsNotesSection => 'الملاحظات والنسخ الاحتياطي';
+
+  @override
+  String get notesFolderTitle => 'مجلد الملاحظات';
+
+  @override
+  String get notesFolderUnset =>
+      'لم يُحدّد مجلد للملاحظات بعد. اختر مجلداً لحفظ ملاحظاتك تلقائياً بصيغتي JSON وMarkdown واستعادتها عند التثبيت الجديد.';
+
+  @override
+  String notesFolderSynced(int count) {
+    return 'تمت مزامنة الملاحظات ($count).';
+  }
+
+  @override
+  String get syncNow => 'مزامنة الآن';
+
+  @override
+  String get share => 'مشاركة';
+
+  @override
+  String get lineHeightLabel => 'تباعد الأسطر';
+
+  @override
+  String get defaultSpeedLabel => 'سرعة التشغيل الافتراضية';
+
+  @override
+  String get pauseOnSelectLabel => 'إيقاف الصوت عند تحديد النص';
+
+  @override
+  String get pauseOnSelectSub =>
+      'يوقف القراءة مؤقتاً أثناء تحديد كلمة أو جملة ثم يستأنفها';
+
+  @override
+  String get pauseOnNoteLabel => 'إيقاف الصوت عند كتابة ملاحظة';
+
+  @override
+  String get pauseOnNoteSub => 'يوقف القراءة تلقائياً أثناء فتح نافذة التدوين';
+
+  @override
+  String get filterAll => 'الكل';
+
+  @override
+  String get filterWithNotes => 'بملاحظات فقط';
 }

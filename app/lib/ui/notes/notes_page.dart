@@ -17,6 +17,7 @@ class NotesPage extends StatefulWidget {
 
 class _NotesPageState extends State<NotesPage> {
   String _query = '';
+  bool _onlyWithNotes = false;
 
   AppLocalizations get _l10n => AppLocalizations.of(context);
 
@@ -38,10 +39,6 @@ class _NotesPageState extends State<NotesPage> {
     }
     if (ep == null) return;
     final path = library.audioPathFor(ep);
-    if (path == null) {
-      _snack(_l10n.audioMissingForNote);
-      return;
-    }
     await Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => ReaderPage(
@@ -66,17 +63,27 @@ class _NotesPageState extends State<NotesPage> {
             listenable: annotations,
             builder: (context, _) {
               final hasAny = annotations.all.isNotEmpty;
-              return IconButton(
-                tooltip: l10n.exportMarkdown,
-                onPressed: !hasAny
-                    ? null
-                    : () {
-                        Clipboard.setData(
-                          ClipboardData(text: annotations.exportMarkdown()),
-                        );
-                        _snack(l10n.exportedNotes);
-                      },
-                icon: const Icon(Icons.copy_all_outlined),
+              return Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  IconButton(
+                    tooltip: l10n.share,
+                    onPressed: !hasAny ? null : annotations.shareAll,
+                    icon: const Icon(Icons.share_outlined),
+                  ),
+                  IconButton(
+                    tooltip: l10n.exportMarkdown,
+                    onPressed: !hasAny
+                        ? null
+                        : () {
+                            Clipboard.setData(
+                              ClipboardData(text: annotations.exportMarkdown()),
+                            );
+                            _snack(l10n.exportedNotes);
+                          },
+                    icon: const Icon(Icons.copy_all_outlined),
+                  ),
+                ],
               );
             },
           ),
@@ -88,6 +95,7 @@ class _NotesPageState extends State<NotesPage> {
         builder: (context, _) {
           final q = _query.trim();
           final items = annotations.all.where((item) {
+            if (_onlyWithNotes && !item.hasNote) return false;
             if (q.isEmpty) return true;
             return item.excerpt.contains(q) ||
                 item.note.contains(q) ||
@@ -114,7 +122,7 @@ class _NotesPageState extends State<NotesPage> {
           return Column(
             children: [
               Padding(
-                padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+                padding: const EdgeInsets.fromLTRB(16, 4, 16, 6),
                 child: TextField(
                   onChanged: (value) => setState(() => _query = value),
                   decoration: InputDecoration(
@@ -130,9 +138,28 @@ class _NotesPageState extends State<NotesPage> {
                   ),
                 ),
               ),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: Row(
+                  children: [
+                    ChoiceChip(
+                      label: Text(l10n.filterAll),
+                      selected: !_onlyWithNotes,
+                      onSelected: (_) => setState(() => _onlyWithNotes = false),
+                    ),
+                    const SizedBox(width: 8),
+                    ChoiceChip(
+                      label: Text(l10n.filterWithNotes),
+                      selected: _onlyWithNotes,
+                      onSelected: (_) => setState(() => _onlyWithNotes = true),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 6),
               Expanded(
                 child: ListView.separated(
-                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
                   itemCount: items.length,
                   separatorBuilder: (_, _) => const SizedBox(height: 10),
                   itemBuilder: (context, index) {
@@ -204,18 +231,32 @@ class _NotesPageState extends State<NotesPage> {
                                 ),
                               ],
                               const SizedBox(height: 4),
-                              Align(
-                                alignment: AlignmentDirectional.centerEnd,
-                                child: IconButton(
-                                  visualDensity: VisualDensity.compact,
-                                  tooltip: l10n.delete,
-                                  onPressed: () => annotations.remove(item.id),
-                                  icon: const Icon(
-                                    Icons.delete_outline,
-                                    size: 18,
-                                    color: Colors.red,
+                              Row(
+                                mainAxisAlignment: MainAxisAlignment.end,
+                                children: [
+                                  IconButton(
+                                    visualDensity: VisualDensity.compact,
+                                    tooltip: l10n.share,
+                                    onPressed: () =>
+                                        annotations.shareAnnotation(item),
+                                    icon: const Icon(
+                                      Icons.share_outlined,
+                                      size: 18,
+                                      color: accent,
+                                    ),
                                   ),
-                                ),
+                                  IconButton(
+                                    visualDensity: VisualDensity.compact,
+                                    tooltip: l10n.delete,
+                                    onPressed: () =>
+                                        annotations.remove(item.id),
+                                    icon: const Icon(
+                                      Icons.delete_outline,
+                                      size: 18,
+                                      color: Colors.red,
+                                    ),
+                                  ),
+                                ],
                               ),
                             ],
                           ),

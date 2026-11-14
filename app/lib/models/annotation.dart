@@ -1,5 +1,7 @@
 import 'catalog.dart';
 
+const _colorLabels = ['أخضر', 'أزرق', 'وردي', 'بنفسجي'];
+
 class TextAnnotation {
   const TextAnnotation({
     required this.id,
@@ -85,6 +87,15 @@ class TextAnnotation {
   }
 }
 
+String _surahHeading(TextAnnotation item) {
+  final match = RegExp(r'سورة\s+([^\s()]+)').firstMatch(item.episodeTitle);
+  if (match != null) return 'سورة ${match.group(1)}';
+  return item.episodeId.split('/').first;
+}
+
+String _episodeHeading(TextAnnotation item) =>
+    item.episodeTitle.isEmpty ? item.episodeId : item.episodeTitle;
+
 String annotationsToMarkdown(List<TextAnnotation> items) {
   if (items.isEmpty) return '';
   final sorted = [...items]
@@ -93,21 +104,53 @@ String annotationsToMarkdown(List<TextAnnotation> items) {
       return ep != 0 ? ep : a.startWord.compareTo(b.startWord);
     });
 
-  final buffer = StringBuffer('# فوائدي وملاحظاتي — هُدًى لِّلنَّاسِ\n');
+  final noteCount = sorted.where((e) => e.hasNote).length;
+  final buffer = StringBuffer()
+    ..writeln('# فوائدي وملاحظاتي — هُدًى لِّلنَّاسِ')
+    ..writeln()
+    ..writeln('*إجمالي العناصر: ${sorted.length} · الملاحظات: $noteCount*');
+
+  String? currentSurah;
   String? currentEpisode;
+  var firstInEpisode = true;
+
   for (final item in sorted) {
+    final surah = _surahHeading(item);
+    if (surah != currentSurah) {
+      currentSurah = surah;
+      currentEpisode = null;
+      buffer.writeln('\n## $surah');
+    }
+
     if (item.episodeId != currentEpisode) {
       currentEpisode = item.episodeId;
-      final heading = item.episodeTitle.isEmpty
-          ? item.episodeId
-          : item.episodeTitle;
-      buffer.writeln('\n## $heading\n');
+      firstInEpisode = true;
+      buffer.writeln('\n### ${_episodeHeading(item)}');
     }
+
+    if (!firstInEpisode) {
+      buffer.writeln('\n---');
+    }
+    firstInEpisode = false;
+
     final time = formatDuration(item.timestampSeconds);
-    buffer.writeln('> ${item.excerpt} ($time)\n');
+    final kind = item.hasNote ? 'ملاحظة' : 'تمييز';
+    final color = _colorLabels[item.colorIndex % _colorLabels.length];
+    buffer
+      ..writeln()
+      ..writeln('**`$time` · $kind** *($color)*')
+      ..writeln()
+      ..writeln('> ${item.excerpt}');
+
     if (item.hasNote) {
-      buffer.writeln('${item.note.trim()}\n');
+      final note = item.note.trim();
+      if (note.contains('\n')) {
+        buffer.writeln('\n**الفائدة:**\n\n$note');
+      } else {
+        buffer.writeln('\n**الفائدة:** $note');
+      }
     }
   }
+
   return buffer.toString().trimRight();
 }

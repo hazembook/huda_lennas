@@ -3,6 +3,7 @@ import 'package:huda_reader/models/annotation.dart';
 import 'package:huda_reader/models/catalog.dart';
 import 'package:huda_reader/models/episode_data.dart';
 import 'package:huda_reader/services/audio_store.dart';
+import 'package:huda_reader/state/annotation_controller.dart';
 
 const episodes = [
   EpisodeInfo(
@@ -172,9 +173,42 @@ void main() {
       expect(decoded.startWord, 10);
 
       final md = annotationsToMarkdown([decoded]);
-      expect(md, contains('## المجلس الأول: تفسير صدر سورة الحديد'));
-      expect(md, contains('> تأمل في سورة الحديد (2:05)'));
-      expect(md, contains('فائدة مهمة'));
+      expect(md, contains('## سورة الحديد'));
+      expect(md, contains('### المجلس الأول: تفسير صدر سورة الحديد'));
+      expect(md, contains('**`2:05` · ملاحظة** *(أخضر)*'));
+      expect(md, contains('> تأمل في سورة الحديد'));
+      expect(md, contains('**الفائدة:** فائدة مهمة'));
+    });
+    test('merges local and backup annotations without duplicating ranges', () {
+      final older = TextAnnotation(
+        id: 'a',
+        episodeId: '57-alhadid/01',
+        episodeTitle: 'المجلس الأول',
+        startWord: 5,
+        endWord: 10,
+        paragraphIndex: 1,
+        timestampSeconds: 20.0,
+        excerpt: 'نص',
+        colorIndex: 0,
+        note: 'قديمة',
+        updatedAt: DateTime.utc(2026, 11, 13),
+      );
+      final newer = TextAnnotation(
+        id: 'b',
+        episodeId: '57-alhadid/01',
+        episodeTitle: 'المجلس الأول',
+        startWord: 5,
+        endWord: 10,
+        paragraphIndex: 1,
+        timestampSeconds: 20.0,
+        excerpt: 'نص',
+        colorIndex: 1,
+        note: 'محدثة',
+        updatedAt: DateTime.utc(2026, 11, 14),
+      );
+      final merged = mergeAnnotations([older], [newer]);
+      expect(merged.length, 1);
+      expect(merged.first.note, 'محدثة');
     });
   });
 }

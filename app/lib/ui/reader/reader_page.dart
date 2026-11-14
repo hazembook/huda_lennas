@@ -22,12 +22,12 @@ class ReaderPage extends StatefulWidget {
   const ReaderPage({
     super.key,
     required this.episode,
-    required this.audioPath,
+    this.audioPath,
     this.initialWord,
   });
 
   final EpisodeInfo episode;
-  final String audioPath;
+  final String? audioPath;
   final int? initialWord;
 
   @override
@@ -44,6 +44,7 @@ class _ReaderPageState extends State<ReaderPage> {
   late AnnotationController _annotations;
   bool _started = false;
   bool _opening = true;
+  bool _pausedBySelection = false;
   EpisodeData? _layoutForData;
   List<List<WordSpanRange>> _paraRanges = const [];
   List<GlobalKey> _paraKeys = const [];
@@ -51,6 +52,7 @@ class _ReaderPageState extends State<ReaderPage> {
 
   int? _selAnchor;
   int? _selFocus;
+  int? _selOrigin;
   TextAnnotation? _editingAnnotation;
 
   AppLocalizations get _l10n => AppLocalizations.of(context);
@@ -137,7 +139,11 @@ class _ReaderPageState extends State<ReaderPage> {
   void _onWordChanged() {
     final data = _playback.currentData;
     final index = _playback.currentWord.value;
-    if (data != null && index >= 0 && _playback.follow && _playback.playing) {
+    if (data != null &&
+        index >= 0 &&
+        _playback.follow &&
+        _playback.playing &&
+        !_hasSelection) {
       _ensureWordVisible(data, index);
     }
   }
@@ -145,9 +151,9 @@ class _ReaderPageState extends State<ReaderPage> {
   void _onFollowTick() {
     final data = _playback.currentData;
     final index = _playback.currentWord.value;
-    if (data != null && index >= 0 && _playback.follow) {
+    if (data != null && index >= 0 && _playback.follow && !_hasSelection) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted && _playback.follow) {
+        if (mounted && _playback.follow && !_hasSelection) {
           _ensureWordVisible(data, index);
         }
       });
@@ -160,7 +166,11 @@ class _ReaderPageState extends State<ReaderPage> {
     bool animate = true,
     bool force = false,
   }) {
-    if ((!_playback.follow && !force) || wordIndex < 0) return;
+    if ((_hasSelection && !force) ||
+        (!_playback.follow && !force) ||
+        wordIndex < 0) {
+      return;
+    }
     _ensureLayout(data);
 
     final pIdx = data.paragraphIndexForWord(wordIndex);
@@ -179,7 +189,7 @@ class _ReaderPageState extends State<ReaderPage> {
       _lastAutoScroll = now;
       _scrollToParagraph(pIdx, alignment: 0.22, animate: animate);
       Future<void>.delayed(Duration(milliseconds: animate ? 380 : 16), () {
-        if (mounted && (_playback.follow || force)) {
+        if (mounted && (_playback.follow || force) && !_hasSelection) {
           _ensureWordVisible(data, wordIndex, animate: animate, force: force);
         }
       });
@@ -267,10 +277,15 @@ class _ReaderPageState extends State<ReaderPage> {
     if (_hasSelection) {
       setState(() {
         _selFocus = wordIndex;
-        _editingAnnotation = null;
+        final existing = _annotations
+            .forEpisode(widget.episode.id)
+            .where((a) => a.startWord == _selStart && a.endWord == _selEnd)
+            .toList();
+        _editingAnnotation = existing.isNotEmpty ? existing.first : null;
       });
       return;
     }
+    if (!_playback.hasAudio) return;
     final word = data.words[wordIndex];
     if (word.alignable) {
       _playback.seekToSeconds(
@@ -281,12 +296,17 @@ class _ReaderPageState extends State<ReaderPage> {
   }
 
   void _handleWordLongPress(EpisodeData data, int wordIndex) {
+    if (_playback.pauseOnSelect && _playback.playing && !_pausedBySelection) {
+      _pausedBySelection = true;
+      unawaited(_playback.pause());
+    }
     final existing = _annotations
         .forEpisode(widget.episode.id)
         .where((a) => wordIndex >= a.startWord && wordIndex <= a.endWord)
         .toList();
 
     setState(() {
+      _selOrigin = wordIndex;
       if (existing.isNotEmpty) {
         final ann = existing.first;
         _editingAnnotation = ann;
@@ -300,17 +320,24 @@ class _ReaderPageState extends State<ReaderPage> {
     });
   }
 
-  void _clearSelection() {
+  void _clearSelection({bool resumeIfPaused = true}) {
     setState(() {
       _selAnchor = null;
       _selFocus = null;
+      _selOrigin = null;
       _editingAnnotation = null;
     });
+    if (resumeIfPaused && _pausedBySelection) {
+      _pausedBySelection = false;
+      unawaited(
+        _playback.play(onPermissionDenied: _showNotificationDeniedSnack),
+      );
+    }
   }
 
   void _expandToSentence(EpisodeData data) {
     if (!_hasSelection) return;
-    final anchor = _selAnchor!;
+    final anchor = _selOrigin ?? _selAnchor!;
     final pIdx = data.paragraphIndexForWord(anchor);
     final para = data.paragraphs[pIdx];
     final endPunct = RegExp(r'[.،؛؟!:۝*]$');
@@ -329,19 +356,33 @@ class _ReaderPageState extends State<ReaderPage> {
       end++;
     }
 
+    final existing = _annotations
+        .forEpisode(widget.episode.id)
+        .where((a) => a.startWord == start && a.endWord == end)
+        .toList();
+
     setState(() {
       _selAnchor = start;
       _selFocus = end;
+      _editingAnnotation = existing.isNotEmpty ? existing.first : null;
     });
   }
 
   void _expandToParagraph(EpisodeData data) {
     if (!_hasSelection) return;
-    final pIdx = data.paragraphIndexForWord(_selAnchor!);
+    final pIdx = data.paragraphIndexForWord(_selOrigin ?? _selAnchor!);
     final para = data.paragraphs[pIdx];
+    final start = para.start;
+    final end = para.end - 1;
+    final existing = _annotations
+        .forEpisode(widget.episode.id)
+        .where((a) => a.startWord == start && a.endWord == end)
+        .toList();
+
     setState(() {
-      _selAnchor = para.start;
-      _selFocus = para.end - 1;
+      _selAnchor = start;
+      _selFocus = end;
+      _editingAnnotation = existing.isNotEmpty ? existing.first : null;
     });
   }
 
@@ -361,14 +402,16 @@ class _ReaderPageState extends State<ReaderPage> {
     return data.words[start].start;
   }
 
-  Future<void> _saveHighlight(EpisodeData data, int colorIndex) async {
-    if (!_hasSelection) return;
-    final start = _selStart;
-    final end = _selEnd;
-    final existing = _editingAnnotation;
-
-    final item = TextAnnotation(
-      id: existing?.id ?? '${DateTime.now().microsecondsSinceEpoch}',
+  TextAnnotation _buildAnnotation(
+    EpisodeData data, {
+    required int start,
+    required int end,
+    required int colorIndex,
+    required String note,
+    String? id,
+  }) {
+    return TextAnnotation(
+      id: id ?? '${DateTime.now().microsecondsSinceEpoch}',
       episodeId: widget.episode.id,
       episodeTitle: widget.episode.title,
       startWord: start,
@@ -377,27 +420,38 @@ class _ReaderPageState extends State<ReaderPage> {
       timestampSeconds: _timestampFor(data, start, end),
       excerpt: _excerptFor(data, start, end),
       colorIndex: colorIndex,
-      note: existing?.note ?? '',
+      note: note,
       updatedAt: DateTime.now(),
     );
-    await _annotations.upsert(item);
+  }
+
+  Future<void> _saveHighlight(EpisodeData data, int colorIndex) async {
+    if (!_hasSelection) return;
+    final start = _selStart;
+    final end = _selEnd;
+    final existing = _editingAnnotation;
+    await _annotations.upsert(
+      _buildAnnotation(
+        data,
+        id: existing?.id,
+        start: start,
+        end: end,
+        colorIndex: colorIndex,
+        note: existing?.note ?? '',
+      ),
+    );
     _clearSelection();
     _snack(_l10n.highlightSaved);
   }
 
-  /*
-    final saved = await showModalBottomSheet<bool>(
-      // ...unchanged bottom sheet builder...
-    );
-
-  }
-*/
   Future<void> _openNoteEditor(
     EpisodeData data, {
     TextAnnotation? existing,
   }) async {
-    final wasPlaying = _playback.playing;
-    if (wasPlaying) {
+    final shouldPause = _playback.pauseOnNote && _playback.playing;
+    final resumeAfter = _pausedBySelection || shouldPause;
+    _pausedBySelection = false;
+    if (shouldPause) {
       await _playback.pause();
     }
     if (!mounted) return;
@@ -503,7 +557,7 @@ class _ReaderPageState extends State<ReaderPage> {
                           if (sheetContext.mounted) {
                             Navigator.of(sheetContext).pop(false);
                           }
-                          _clearSelection();
+                          _clearSelection(resumeIfPaused: false);
                           _snack(_l10n.noteDeleted);
                         },
                         icon: const Icon(
@@ -538,44 +592,23 @@ class _ReaderPageState extends State<ReaderPage> {
     controller.dispose();
 
     if (saved == true && mounted) {
-      final item = TextAnnotation(
-        id: ann?.id ?? '${DateTime.now().microsecondsSinceEpoch}',
-        episodeId: widget.episode.id,
-        episodeTitle: widget.episode.title,
-        startWord: start,
-        endWord: end,
-        paragraphIndex: data.paragraphIndexForWord(start),
-        timestampSeconds: _timestampFor(data, start, end),
-        excerpt: excerpt,
-        colorIndex: colorIndex,
-        note: noteText,
-        updatedAt: DateTime.now(),
+      await _annotations.upsert(
+        _buildAnnotation(
+          data,
+          id: ann?.id,
+          start: start,
+          end: end,
+          colorIndex: colorIndex,
+          note: noteText,
+        ),
       );
-      await _annotations.upsert(item);
-      _clearSelection();
+      _clearSelection(resumeIfPaused: false);
       _snack(noteText.isEmpty ? _l10n.highlightSaved : _l10n.noteSaved);
     }
 
-    if (wasPlaying && mounted) {
+    if (resumeAfter && mounted) {
       await _playback.play(onPermissionDenied: _showNotificationDeniedSnack);
     }
-
-    final item = TextAnnotation(
-      id: ann?.id ?? '${DateTime.now().microsecondsSinceEpoch}',
-      episodeId: widget.episode.id,
-      episodeTitle: widget.episode.title,
-      startWord: start,
-      endWord: end,
-      paragraphIndex: data.paragraphIndexForWord(start),
-      timestampSeconds: _timestampFor(data, start, end),
-      excerpt: excerpt,
-      colorIndex: colorIndex,
-      note: noteText,
-      updatedAt: DateTime.now(),
-    );
-    await _annotations.upsert(item);
-    _clearSelection();
-    _snack(noteText.isEmpty ? _l10n.highlightSaved : _l10n.noteSaved);
   }
 
   Future<void> _showEpisodeNotesSheet(EpisodeData data) async {
@@ -629,10 +662,12 @@ class _ReaderPageState extends State<ReaderPage> {
                       onTap: () {
                         Navigator.of(sheetContext).pop();
                         _ensureWordVisible(data, item.startWord, force: true);
-                        _playback.seekToSeconds(
-                          item.timestampSeconds,
-                          startPlaying: false,
-                        );
+                        if (_playback.hasAudio) {
+                          _playback.seekToSeconds(
+                            item.timestampSeconds,
+                            startPlaying: false,
+                          );
+                        }
                       },
                       onLongPress: () {
                         Navigator.of(sheetContext).pop();
@@ -684,6 +719,17 @@ class _ReaderPageState extends State<ReaderPage> {
                                   ),
                                 ),
                                 const Spacer(),
+                                IconButton(
+                                  visualDensity: VisualDensity.compact,
+                                  tooltip: _l10n.share,
+                                  icon: const Icon(
+                                    Icons.share_outlined,
+                                    size: 18,
+                                    color: accent,
+                                  ),
+                                  onPressed: () =>
+                                      _annotations.shareAnnotation(item),
+                                ),
                                 IconButton(
                                   visualDensity: VisualDensity.compact,
                                   icon: const Icon(
@@ -824,20 +870,21 @@ class _ReaderPageState extends State<ReaderPage> {
 
           return Column(
             children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
-                child: Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: Text(
-                    _l10n.tapWordHint,
-                    style: const TextStyle(
-                      fontSize: 12,
-                      color: muted,
-                      height: 1.5,
+              if (_playback.hasAudio)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
+                  child: Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: Text(
+                      _l10n.tapWordHint,
+                      style: const TextStyle(
+                        fontSize: 12,
+                        color: muted,
+                        height: 1.5,
+                      ),
                     ),
                   ),
                 ),
-              ),
               Expanded(
                 child: ScrollablePositionedList.builder(
                   key: _listKey,
@@ -860,6 +907,7 @@ class _ReaderPageState extends State<ReaderPage> {
                       textKey: _paraKeys[index],
                       currentWordListenable: _playback.currentWord,
                       fontSize: _playback.fontSize,
+                      lineHeight: _playback.lineHeight,
                       annotations: paraAnns,
                       selectionStart: selStart,
                       selectionEnd: selEnd,
@@ -872,11 +920,24 @@ class _ReaderPageState extends State<ReaderPage> {
               ),
               if (_hasSelection)
                 _SelectionBar(
+                  hasAudio: _playback.hasAudio,
                   editing: _editingAnnotation,
                   onSelectSentence: () => _expandToSentence(data),
                   onSelectParagraph: () => _expandToParagraph(data),
                   onPickColor: (colorIdx) => _saveHighlight(data, colorIdx),
                   onNote: () => _openNoteEditor(data),
+                  onShare: () {
+                    final item = _buildAnnotation(
+                      data,
+                      id: _editingAnnotation?.id,
+                      start: _selStart,
+                      end: _selEnd,
+                      colorIndex: _editingAnnotation?.colorIndex ?? 0,
+                      note: _editingAnnotation?.note ?? '',
+                    );
+                    _clearSelection();
+                    _annotations.shareAnnotation(item);
+                  },
                   onCopy: () {
                     Clipboard.setData(
                       ClipboardData(
@@ -888,7 +949,8 @@ class _ReaderPageState extends State<ReaderPage> {
                   },
                   onListen: () {
                     final ts = _timestampFor(data, _selStart, _selEnd);
-                    _clearSelection();
+                    _pausedBySelection = false;
+                    _clearSelection(resumeIfPaused: false);
                     _playback.seekToSeconds(
                       ts,
                       onPermissionDenied: _showNotificationDeniedSnack,
@@ -903,7 +965,7 @@ class _ReaderPageState extends State<ReaderPage> {
                         },
                   onClose: _clearSelection,
                 )
-              else
+              else if (_playback.hasAudio)
                 PlayerBar(
                   position: _playback.position,
                   duration:
@@ -939,22 +1001,26 @@ class _ReaderPageState extends State<ReaderPage> {
 
 class _SelectionBar extends StatelessWidget {
   const _SelectionBar({
+    required this.hasAudio,
     required this.editing,
     required this.onSelectSentence,
     required this.onSelectParagraph,
     required this.onPickColor,
     required this.onNote,
+    required this.onShare,
     required this.onCopy,
     required this.onListen,
     required this.onDelete,
     required this.onClose,
   });
 
+  final bool hasAudio;
   final TextAnnotation? editing;
   final VoidCallback onSelectSentence;
   final VoidCallback onSelectParagraph;
   final ValueChanged<int> onPickColor;
   final VoidCallback onNote;
+  final VoidCallback onShare;
   final VoidCallback onCopy;
   final VoidCallback onListen;
   final VoidCallback? onDelete;
@@ -1010,9 +1076,11 @@ class _SelectionBar extends StatelessWidget {
                     ),
                 ],
               ),
-              const SizedBox(height: 8),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+              const SizedBox(height: 6),
+              Wrap(
+                alignment: WrapAlignment.spaceEvenly,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: 4,
                 children: [
                   TextButton.icon(
                     onPressed: onNote,
@@ -1021,16 +1089,22 @@ class _SelectionBar extends StatelessWidget {
                       editing?.hasNote == true ? l10n.editNote : l10n.addNote,
                     ),
                   ),
-                  TextButton.icon(
+                  IconButton(
+                    tooltip: l10n.share,
+                    onPressed: onShare,
+                    icon: const Icon(Icons.share_outlined, size: 20),
+                  ),
+                  IconButton(
+                    tooltip: l10n.copyText,
                     onPressed: onCopy,
-                    icon: const Icon(Icons.copy, size: 18),
-                    label: Text(l10n.copyText),
+                    icon: const Icon(Icons.copy, size: 19),
                   ),
-                  TextButton.icon(
-                    onPressed: onListen,
-                    icon: const Icon(Icons.play_arrow, size: 20),
-                    label: Text(l10n.listenHere),
-                  ),
+                  if (hasAudio)
+                    IconButton(
+                      tooltip: l10n.listenHere,
+                      onPressed: onListen,
+                      icon: const Icon(Icons.play_arrow, size: 22),
+                    ),
                   if (onDelete != null)
                     IconButton(
                       tooltip: l10n.removeHighlight,

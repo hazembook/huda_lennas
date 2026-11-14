@@ -271,7 +271,8 @@ class AudioStore {
   Future<SafFolderInfo?> getAudioFolder() async {
     try {
       final raw = await _mediaChannel.invokeMapMethod<String, String>(
-        'getAudioFolder',
+        'getSafFolder',
+        {'kind': 'audio'},
       );
       if (raw == null || raw['uri'] == null) return null;
       return SafFolderInfo(
@@ -285,7 +286,8 @@ class AudioStore {
 
   Future<SafFolderInfo?> pickAudioFolder() async {
     final raw = await _mediaChannel.invokeMapMethod<String, String>(
-      'pickAudioFolder',
+      'pickSafFolder',
+      {'kind': 'audio'},
     );
     if (raw == null || raw['uri'] == null) return null;
     return SafFolderInfo(
@@ -296,7 +298,9 @@ class AudioStore {
 
   Future<void> clearAudioFolder() async {
     try {
-      await _mediaChannel.invokeMethod<void>('clearAudioFolder');
+      await _mediaChannel.invokeMethod<void>('clearSafFolder', {
+        'kind': 'audio',
+      });
     } catch (_) {}
   }
 
