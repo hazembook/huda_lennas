@@ -115,6 +115,32 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get durationMismatchTitle => 'تحقق من ملف الصوت';
+
+  @override
+  String durationMismatchNameConflict(String file, String suggested) {
+    return 'اسم الملف «$file» يطابق $suggested.';
+  }
+
+  @override
+  String durationMismatchLength(String actual, String chosen, String expected) {
+    return 'مدة الملف $actual تختلف عن المدة المتوقعة لـ$chosen ($expected).';
+  }
+
+  @override
+  String durationMismatchMatch(String suggested) {
+    return 'هذه المدة تطابق $suggested.';
+  }
+
+  @override
+  String switchToEpisode(String council) {
+    return 'الربط بـ$council';
+  }
+
+  @override
+  String get importAnyway => 'استيراد رغم الاختلاف';
+
+  @override
   String get ignoreFile => 'تجاهل هذا الملف';
 
   @override
@@ -234,7 +260,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get speedTooltip => 'سرعة التشغيل';
 
   @override
-  String get rewind10 => 'تأخير ١٠ ثوان';
+  String get rewind10 => 'تأخير 10 ثوان';
 
   @override
   String get play => 'تشغيل';
@@ -243,7 +269,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get pause => 'إيقاف مؤقت';
 
   @override
-  String get forward10 => 'تقديم ١٠ ثوان';
+  String get forward10 => 'تقديم 10 ثوان';
 
   @override
   String get notificationsDenied =>

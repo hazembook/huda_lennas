@@ -111,6 +111,49 @@
       }
     }
   },
+  "durationMismatchTitle": "تحقق من ملف الصوت",
+  "durationMismatchNameConflict": "اسم الملف «{file}» يطابق {suggested}.",
+  "@durationMismatchNameConflict": {
+    "placeholders": {
+      "file": {
+        "type": "String"
+      },
+      "suggested": {
+        "type": "String"
+      }
+    }
+  },
+  "durationMismatchLength": "مدة الملف {actual} تختلف عن المدة المتوقعة لـ{chosen} ({expected}).",
+  "@durationMismatchLength": {
+    "placeholders": {
+      "actual": {
+        "type": "String"
+      },
+      "chosen": {
+        "type": "String"
+      },
+      "expected": {
+        "type": "String"
+      }
+    }
+  },
+  "durationMismatchMatch": "هذه المدة تطابق {suggested}.",
+  "@durationMismatchMatch": {
+    "placeholders": {
+      "suggested": {
+        "type": "String"
+      }
+    }
+  },
+  "switchToEpisode": "الربط بـ{council}",
+  "@switchToEpisode": {
+    "placeholders": {
+      "council": {
+        "type": "String"
+      }
+    }
+  },
+  "importAnyway": "استيراد رغم الاختلاف",
   "ignoreFile": "تجاهل هذا الملف",
   "cancel": "إلغاء",
   "import": "استيراد",
@@ -227,10 +270,10 @@
   "back": "رجوع",
   "tapWordHint": "اضغط على أي كلمة للانتقال إلى موضعها في التسجيل.",
   "speedTooltip": "سرعة التشغيل",
-  "rewind10": "تأخير ١٠ ثوان",
+  "rewind10": "تأخير 10 ثوان",
   "play": "تشغيل",
   "pause": "إيقاف مؤقت",
-  "forward10": "تقديم ١٠ ثوان",
+  "forward10": "تقديم 10 ثوان",
   "notificationsDenied": "لن تظهر أزرار التشغيل في شريط الإشعارات دون إذن الإشعارات.",
   "@notificationsDenied": {
     "description": "Shown when the user denies the notification permission."

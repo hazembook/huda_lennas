@@ -250,6 +250,42 @@ abstract class AppLocalizations {
   /// **'اسم الملف «{file}» يطابق {suggested}، لكنك فتحت {chosen}. هل تريد استيراده لهذا المجلس؟'**
   String assignConflictBody(String file, String suggested, String chosen);
 
+  /// No description provided for @durationMismatchTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحقق من ملف الصوت'**
+  String get durationMismatchTitle;
+
+  /// No description provided for @durationMismatchNameConflict.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسم الملف «{file}» يطابق {suggested}.'**
+  String durationMismatchNameConflict(String file, String suggested);
+
+  /// No description provided for @durationMismatchLength.
+  ///
+  /// In ar, this message translates to:
+  /// **'مدة الملف {actual} تختلف عن المدة المتوقعة لـ{chosen} ({expected}).'**
+  String durationMismatchLength(String actual, String chosen, String expected);
+
+  /// No description provided for @durationMismatchMatch.
+  ///
+  /// In ar, this message translates to:
+  /// **'هذه المدة تطابق {suggested}.'**
+  String durationMismatchMatch(String suggested);
+
+  /// No description provided for @switchToEpisode.
+  ///
+  /// In ar, this message translates to:
+  /// **'الربط بـ{council}'**
+  String switchToEpisode(String council);
+
+  /// No description provided for @importAnyway.
+  ///
+  /// In ar, this message translates to:
+  /// **'استيراد رغم الاختلاف'**
+  String get importAnyway;
+
   /// No description provided for @ignoreFile.
   ///
   /// In ar, this message translates to:
@@ -439,7 +475,7 @@ abstract class AppLocalizations {
   /// No description provided for @rewind10.
   ///
   /// In ar, this message translates to:
-  /// **'تأخير ١٠ ثوان'**
+  /// **'تأخير 10 ثوان'**
   String get rewind10;
 
   /// No description provided for @play.
@@ -457,7 +493,7 @@ abstract class AppLocalizations {
   /// No description provided for @forward10.
   ///
   /// In ar, this message translates to:
-  /// **'تقديم ١٠ ثوان'**
+  /// **'تقديم 10 ثوان'**
   String get forward10;
 
   /// Shown when the user denies the notification permission.

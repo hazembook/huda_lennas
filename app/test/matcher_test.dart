@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:huda_reader/library.dart';
-import 'package:huda_reader/models.dart';
+import 'package:huda_reader/models/catalog.dart';
+import 'package:huda_reader/models/episode_data.dart';
+import 'package:huda_reader/services/audio_store.dart';
 
 const episodes = [
   EpisodeInfo(
@@ -73,6 +74,25 @@ void main() {
     test('ignores unrelated files', () {
       expect(matchEpisodeByFilename('lecture.m4a', episodes), isNull);
     });
+  });
+
+  group('duration validation', () {
+    test(
+      'detects when 01 audio duration mismatches episode 03 and matches 01',
+      () {
+        const ep01Duration = 2535.0;
+        expect(durationFitsEpisode(ep01Duration, episodes[2]), isFalse);
+        expect(durationFitsEpisode(ep01Duration, episodes[0]), isTrue);
+        expect(
+          findEpisodeByDuration(
+            ep01Duration,
+            episodes,
+            excludeId: '57-alhadid/03',
+          )?.id,
+          '57-alhadid/01',
+        );
+      },
+    );
   });
 
   group('EpisodeData.wordIndexAt', () {
