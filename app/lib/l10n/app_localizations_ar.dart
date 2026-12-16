@@ -563,9 +563,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get updatePermissionSettings => 'فتح الإعدادات';
 
   @override
-  String updateFailed(String error) {
-    return 'تعذّر التحديث: $error';
-  }
+  String get updateOpenSettingsFailed => 'تعذّر فتح إعدادات التثبيت.';
 
   @override
   String get updateSkip => 'تخطي هذا الإصدار';
@@ -586,4 +584,29 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get updateNoApkForDevice => 'لا يوجد ملف تحديث مناسب لهذا الجهاز.';
+
+  @override
+  String get updateCheckFailed =>
+      'تعذّر التحقق من التحديثات. تحقق من اتصالك بالإنترنت.';
+
+  @override
+  String get updateDownloadFailed => 'تعذّر تنزيل التحديث. حاول مرة أخرى.';
+
+  @override
+  String get updateChecksumFailed => 'ملف التحديث غير مطابق. أعد المحاولة.';
+
+  @override
+  String get updateInstallFailed => 'تعذّر بدء التثبيت.';
+
+  @override
+  String get updateVersionFailed => 'تعذّر قراءة إصدار التطبيق.';
+
+  @override
+  String get telegramChannelTitle => 'القناة الرسمية على تيليجرام';
+
+  @override
+  String get telegramChannelHandle => '@huda_lennas';
+
+  @override
+  String get openLinkFailed => 'تعذّر فتح الرابط.';
 }

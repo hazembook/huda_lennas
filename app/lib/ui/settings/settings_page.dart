@@ -3,10 +3,12 @@ import 'package:flutter/material.dart';
 import '../../core/app_scope.dart';
 import '../../core/palette.dart';
 import '../../l10n/app_localizations.dart';
+import '../../services/link_service.dart';
 import '../../state/update_controller.dart';
 import '../home/widgets/episode_card.dart';
 import '../shared/audio_import_ui.dart';
 import '../shared/update_dialog.dart';
+import '../shared/update_error_text.dart';
 
 class SettingsPage extends StatelessWidget {
   const SettingsPage({super.key});
@@ -307,9 +309,66 @@ class SettingsPage extends StatelessWidget {
                     context: context,
                     builder: (dialogContext) => AlertDialog(
                       title: Text(l10n.aboutTitle),
-                      content: Text(
-                        l10n.aboutBody,
-                        style: const TextStyle(fontSize: 14, height: 1.8),
+                      content: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            l10n.aboutBody,
+                            style: const TextStyle(fontSize: 14, height: 1.8),
+                          ),
+                          const SizedBox(height: 14),
+                          const Divider(height: 1, color: line),
+                          const SizedBox(height: 6),
+                          InkWell(
+                            borderRadius: BorderRadius.circular(8),
+                            onTap: () {
+                              Navigator.of(dialogContext).pop();
+                              _openTelegramChannel(context, l10n);
+                            },
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(vertical: 6),
+                              child: Row(
+                                children: [
+                                  const Icon(
+                                    Icons.send_outlined,
+                                    color: accent,
+                                    size: 20,
+                                  ),
+                                  const SizedBox(width: 10),
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          l10n.telegramChannelTitle,
+                                          style: const TextStyle(
+                                            fontSize: 14,
+                                            fontWeight: FontWeight.w600,
+                                          ),
+                                        ),
+                                        Text(
+                                          l10n.telegramChannelHandle,
+                                          textDirection: TextDirection.ltr,
+                                          style: const TextStyle(
+                                            fontSize: 12,
+                                            color: muted,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  const Icon(
+                                    Icons.open_in_new,
+                                    size: 16,
+                                    color: muted,
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
                       actions: [
                         TextButton(
@@ -338,6 +397,19 @@ class SettingsPage extends StatelessWidget {
         },
       ),
     );
+  }
+}
+
+Future<void> _openTelegramChannel(
+  BuildContext context,
+  AppLocalizations l10n,
+) async {
+  try {
+    await const LinkService().openTelegramChannel();
+  } catch (_) {
+    if (!context.mounted) return;
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(l10n.openLinkFailed)));
   }
 }
 
@@ -372,7 +444,7 @@ String _updateStatus(AppLocalizations l10n, UpdateController updates) {
     case UpdatePhase.upToDate:
       return l10n.updateUpToDate;
     case UpdatePhase.error:
-      return l10n.updateFailed(updates.error ?? '');
+      return updateErrorText(l10n, updates.errorKind);
     case UpdatePhase.downloading:
       return l10n.updateDownloading;
     case UpdatePhase.idle:

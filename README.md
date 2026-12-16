@@ -3,6 +3,9 @@
 Tafsir of Al-Mufassal by Dr. Ahmed Abdel Moneim — a Typst book and an
 offline, audio-synced Android reader.
 
+- **Official Telegram channel:** [هدى للناس — @huda_lennas](https://t.me/huda_lennas)
+- **Android releases:** https://github.com/hazembook/huda_lennas/releases
+
 - **Book:** `main.typ`, `template.typ`, `surahs/`, built with Typst.
 - **Android app:** `app/`, a Flutter reader that bundles the text and word
   timings and plays audio imported or downloaded on the device.
@@ -28,11 +31,12 @@ generates `dist/latest.json` for the in-app updater.
 
 ## Publish an app release (in-app updates)
 
-1. Bump the app version in `app/pubspec.yaml`. The `+N` part is the Android
-   `versionCode` and must increase on every release:
+1. Bump the app version in `app/pubspec.yaml`. Both `versionName` and the
+   Android `versionCode` (`+N`) must increase on every release — published
+   release tags are never overwritten:
 
    ```yaml
-   version: 1.0.2+3
+   version: 1.0.3+4
    ```
 
 2. Optionally write release notes to `dist/release_notes.md`.
@@ -42,10 +46,11 @@ generates `dist/latest.json` for the in-app updater.
    bash scripts/publish_apk.sh
    ```
 
-This builds the APKs, creates the GitHub release `v<versionName>`, uploads
+This builds the APKs, checks the new per-ABI `versionCode` is higher than the
+latest published manifest, creates the GitHub release `v<versionName>`, uploads
 the APKs and `latest.json`, and marks it as the latest release. Installed
 apps check
-`https://github.com/hazembook/huda-lil-nas/releases/latest/download/latest.json`
+`https://github.com/hazembook/huda_lennas/releases/latest/download/latest.json`
 and offer the update in Settings or on the home screen.
 
 See [`docs/UPDATES.md`](docs/UPDATES.md) for the manifest format, signing
@@ -55,7 +60,9 @@ requirements, and release checklist.
 
 Release builds read `app/android/key.properties` and the keystore it points
 to. Both are gitignored. **Back up the keystore and its passwords** — losing
-them means existing users cannot receive in-place updates.
+them means existing users cannot receive in-place updates. Release builds fail
+fast if the keystore is missing; for a local test build only, pass
+`-PhudaDebugSigning=true` (debug-signed, not publishable).
 
 ## Documentation
 

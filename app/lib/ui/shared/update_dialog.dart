@@ -4,6 +4,7 @@ import '../../core/palette.dart';
 import '../../l10n/app_localizations.dart';
 import '../../services/update_service.dart';
 import '../../state/update_controller.dart';
+import 'update_error_text.dart';
 
 Future<void> showUpdateDialog(BuildContext context, UpdateController updates) {
   return showDialog<void>(
@@ -28,29 +29,37 @@ class _UpdateDialog extends StatelessWidget {
           SnackBar(content: Text(l10n.updateInstallStarted)),
         );
       case InstallOutcome.permissionRequired:
-        await showDialog<void>(
+        final openSettings = await showDialog<bool>(
           context: context,
           builder: (dialogContext) => AlertDialog(
             title: Text(l10n.updateInstall),
             content: Text(l10n.updatePermissionRequired),
             actions: [
               TextButton(
-                onPressed: () => Navigator.of(dialogContext).pop(),
+                onPressed: () => Navigator.of(dialogContext).pop(false),
                 child: Text(l10n.cancel),
               ),
               FilledButton(
-                onPressed: () async {
-                  Navigator.of(dialogContext).pop();
-                  await updates.openInstallPermissionSettings();
-                },
+                onPressed: () => Navigator.of(dialogContext).pop(true),
                 child: Text(l10n.updatePermissionSettings),
               ),
             ],
           ),
         );
+        if (openSettings == true) {
+          try {
+            await updates.openInstallPermissionSettings();
+          } catch (_) {
+            if (context.mounted) {
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(content: Text(l10n.updateOpenSettingsFailed)),
+              );
+            }
+          }
+        }
       case InstallOutcome.failed:
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(l10n.updateFailed(updates.error ?? ''))),
+          SnackBar(content: Text(updateErrorText(l10n, updates.errorKind))),
         );
     }
   }
@@ -113,10 +122,10 @@ class _UpdateDialog extends StatelessWidget {
                     style: const TextStyle(fontSize: 14, color: accentDark),
                   ),
                 ],
-                if (phase == UpdatePhase.error && updates.error != null) ...[
+                if (phase == UpdatePhase.error) ...[
                   const SizedBox(height: 14),
                   Text(
-                    l10n.updateFailed(updates.error!),
+                    updateErrorText(l10n, updates.errorKind),
                     style: const TextStyle(fontSize: 13, color: Colors.red),
                   ),
                 ],
@@ -158,10 +167,26 @@ class _UpdateDialog extends StatelessWidget {
                 onPressed: busy
                     ? null
                     : () {
-                        if (updates.downloadedPath == null) {
-                          updates.download();
-                        } else {
-                          _install(context, l10n);
+                        switch (updates.errorKind) {
+                          case UpdateError.checkFailed:
+                          case UpdateError.noApkForDevice:
+                          case UpdateError.versionInfoFailed:
+                            updates.check();
+                          case UpdateError.downloadFailed:
+                          case UpdateError.checksumMismatch:
+                            updates.download();
+                          case UpdateError.installFailed:
+                            if (updates.downloadedPath == null) {
+                              updates.check();
+                            } else {
+                              _install(context, l10n);
+                            }
+                          case UpdateError.none:
+                            if (updates.downloadedPath == null) {
+                              updates.download();
+                            } else {
+                              _install(context, l10n);
+                            }
                         }
                       },
                 child: Text(l10n.retry),

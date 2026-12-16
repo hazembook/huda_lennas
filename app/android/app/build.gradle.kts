@@ -13,6 +13,29 @@ if (keystorePropertiesFile.exists()) {
     FileInputStream(keystorePropertiesFile).use { keystoreProperties.load(it) }
 }
 
+val releaseStoreFile = keystoreProperties.getProperty("storeFile")
+    ?.takeIf { it.isNotBlank() }
+    ?.let { rootProject.file(it) }
+val hasReleaseSigning = keystorePropertiesFile.exists() &&
+    listOf("storePassword", "keyPassword", "keyAlias").all {
+        !keystoreProperties.getProperty(it).isNullOrBlank()
+    } &&
+    releaseStoreFile?.exists() == true
+val allowDebugSigning = project.findProperty("hudaDebugSigning")
+    ?.toString()
+    ?.equals("true", ignoreCase = true) == true
+val buildingRelease = gradle.startParameter.taskNames.any {
+    it.contains("release", ignoreCase = true)
+}
+
+if (buildingRelease && !hasReleaseSigning && !allowDebugSigning) {
+    throw GradleException(
+        "Release signing is not configured. Add app/android/key.properties " +
+            "and the keystore it points to, or pass -PhudaDebugSigning=true " +
+            "for a local debug-signed build (not suitable for publishing).",
+    )
+}
+
 android {
     namespace = "com.huda.huda_reader"
     compileSdk = flutter.compileSdkVersion
@@ -24,13 +47,11 @@ android {
     }
 
     signingConfigs {
-        if (keystorePropertiesFile.exists()) {
+        if (hasReleaseSigning) {
             create("release") {
                 keyAlias = keystoreProperties.getProperty("keyAlias")
                 keyPassword = keystoreProperties.getProperty("keyPassword")
-                storeFile = rootProject.file(
-                    keystoreProperties.getProperty("storeFile"),
-                )
+                storeFile = releaseStoreFile
                 storePassword = keystoreProperties.getProperty("storePassword")
             }
         }
@@ -53,9 +74,10 @@ android {
 
     buildTypes {
         release {
-            // Use the private release keystore when key.properties exists;
-            // otherwise fall back to debug signing for local development.
-            signingConfig = if (keystorePropertiesFile.exists()) {
+            // Publishable release builds require the private release keystore.
+            // Local debug-signed release builds must opt in explicitly with
+            // -PhudaDebugSigning=true.
+            signingConfig = if (hasReleaseSigning) {
                 signingConfigs.getByName("release")
             } else {
                 signingConfigs.getByName("debug")

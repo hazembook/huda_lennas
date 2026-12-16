@@ -991,11 +991,11 @@ abstract class AppLocalizations {
   /// **'فتح الإعدادات'**
   String get updatePermissionSettings;
 
-  /// No description provided for @updateFailed.
+  /// No description provided for @updateOpenSettingsFailed.
   ///
   /// In ar, this message translates to:
-  /// **'تعذّر التحديث: {error}'**
-  String updateFailed(String error);
+  /// **'تعذّر فتح إعدادات التثبيت.'**
+  String get updateOpenSettingsFailed;
 
   /// No description provided for @updateSkip.
   ///
@@ -1032,6 +1032,54 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'لا يوجد ملف تحديث مناسب لهذا الجهاز.'**
   String get updateNoApkForDevice;
+
+  /// No description provided for @updateCheckFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر التحقق من التحديثات. تحقق من اتصالك بالإنترنت.'**
+  String get updateCheckFailed;
+
+  /// No description provided for @updateDownloadFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر تنزيل التحديث. حاول مرة أخرى.'**
+  String get updateDownloadFailed;
+
+  /// No description provided for @updateChecksumFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملف التحديث غير مطابق. أعد المحاولة.'**
+  String get updateChecksumFailed;
+
+  /// No description provided for @updateInstallFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر بدء التثبيت.'**
+  String get updateInstallFailed;
+
+  /// No description provided for @updateVersionFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر قراءة إصدار التطبيق.'**
+  String get updateVersionFailed;
+
+  /// No description provided for @telegramChannelTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'القناة الرسمية على تيليجرام'**
+  String get telegramChannelTitle;
+
+  /// No description provided for @telegramChannelHandle.
+  ///
+  /// In ar, this message translates to:
+  /// **'@huda_lennas'**
+  String get telegramChannelHandle;
+
+  /// No description provided for @openLinkFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر فتح الرابط.'**
+  String get openLinkFailed;
 }
 
 class _AppLocalizationsDelegate

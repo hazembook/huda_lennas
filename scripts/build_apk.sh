@@ -29,7 +29,7 @@ cp app/build/app/outputs/flutter-apk/app-x86_64-release.apk \
   "$ROOT/dist/huda-reader-x86_64.apk"
 
 REPO="${GH_REPO:-$(git remote get-url origin 2>/dev/null | sed -E 's#.*github\.com[:/]##; s#\.git$##' || true)}"
-REPO="${REPO:-hazembook/huda-lil-nas}"
+REPO="${REPO:-hazembook/huda_lennas}"
 TAG="v$VERSION_NAME"
 BASE_URL="https://github.com/$REPO/releases/download/$TAG"
 

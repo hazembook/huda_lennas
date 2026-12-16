@@ -314,21 +314,50 @@ class _HomePageState extends State<HomePage> {
               children: [
                 if (updates.hasPendingUpdate) ...[
                   Card(
-                    child: ListTile(
-                      leading: const Icon(
-                        Icons.system_update_alt,
-                        color: accent,
-                      ),
-                      title: Text(
-                        l10n.updateBannerTitle(updates.manifest!.versionName),
-                      ),
-                      subtitle: Text(
-                        l10n.updateBannerBody,
-                        style: const TextStyle(fontSize: 12, color: muted),
-                      ),
-                      trailing: FilledButton.tonal(
-                        onPressed: () => showUpdateDialog(context, updates),
-                        child: Text(l10n.updateAction),
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(12),
+                      onTap: () => showUpdateDialog(context, updates),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 12,
+                        ),
+                        child: Row(
+                          children: [
+                            const Icon(Icons.system_update_alt, color: accent),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    l10n.updateBannerTitle(
+                                      updates.manifest!.versionName,
+                                    ),
+                                    style: const TextStyle(
+                                      fontSize: 15,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    l10n.updateBannerBody,
+                                    style: const TextStyle(
+                                      fontSize: 12,
+                                      color: muted,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            FilledButton.tonal(
+                              onPressed: () =>
+                                  showUpdateDialog(context, updates),
+                              child: Text(l10n.updateAction),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   ),

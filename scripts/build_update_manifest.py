@@ -39,22 +39,28 @@ def main() -> int:
     )
     args = parser.parse_args()
 
-    abi_version_codes: dict[str, int] = {}
     metadata_path = Path(args.metadata)
-    if metadata_path.is_file():
-        with metadata_path.open(encoding="utf-8") as handle:
-            metadata = json.load(handle)
-        for element in metadata.get("elements", []):
-            abi = next(
-                (
-                    item.get("value")
-                    for item in element.get("filters", [])
-                    if item.get("filterType") == "ABI"
-                ),
-                None,
-            )
-            if abi and element.get("versionCode") is not None:
-                abi_version_codes[abi] = int(element["versionCode"])
+    if not metadata_path.is_file():
+        raise SystemExit(
+            f"Missing Gradle metadata {metadata_path}; "
+            "per-ABI version codes are required for split APKs."
+        )
+    with metadata_path.open(encoding="utf-8") as handle:
+        metadata = json.load(handle)
+    abi_version_codes: dict[str, int] = {}
+    for element in metadata.get("elements", []):
+        abi = next(
+            (
+                item.get("value")
+                for item in element.get("filters", [])
+                if item.get("filterType") == "ABI"
+            ),
+            None,
+        )
+        if abi and element.get("versionCode") is not None:
+            abi_version_codes[str(abi)] = int(element["versionCode"])
+    if not abi_version_codes:
+        raise SystemExit(f"No per-ABI version codes found in {metadata_path}")
 
     dist = Path(args.dist)
     apks = {}
@@ -63,11 +69,16 @@ def main() -> int:
         path = dist / name
         if not path.is_file():
             continue
+        version_code = abi_version_codes.get(abi)
+        if version_code is None:
+            raise SystemExit(
+                f"Missing per-ABI versionCode for {abi} in {metadata_path}"
+            )
         apks[abi] = {
             "url": f"{args.base_url.rstrip('/')}/{name}",
             "sha256": sha256_of(path),
             "size": os.path.getsize(path),
-            "versionCode": abi_version_codes.get(abi, args.version_code),
+            "versionCode": version_code,
         }
 
     if not apks:

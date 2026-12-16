@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -16,7 +18,10 @@ enum UpdatePhase {
 
 class UpdateController extends ChangeNotifier {
   UpdateController({UpdateService? service})
-    : _service = service ?? UpdateService();
+    : _service = service ?? UpdateService() {
+    _service.onInstallResult = _handleInstallResult;
+    _service.startListeningInstallResults();
+  }
 
   static const _skippedVersionKey = 'update_skipped_version';
   static const _lastCheckKey = 'update_last_check_ms';
@@ -27,8 +32,9 @@ class UpdateController extends ChangeNotifier {
   InstalledAppInfo? installed;
   UpdateManifest? manifest;
   UpdatePhase phase = UpdatePhase.idle;
+  UpdateError errorKind = UpdateError.none;
+  String? errorDetail;
   double? progress;
-  String? error;
   String? downloadedPath;
 
   UpdateApk? _apk;
@@ -57,17 +63,25 @@ class UpdateController extends ChangeNotifier {
   Future<void> init() => _initFuture ??= _init();
 
   Future<void> _init() async {
-    final prefs = await SharedPreferences.getInstance();
-    _skippedVersionCode = prefs.getInt(_skippedVersionKey);
-    final lastCheckMs = prefs.getInt(_lastCheckKey);
-    if (lastCheckMs != null) {
-      _lastCheck = DateTime.fromMillisecondsSinceEpoch(lastCheckMs);
-    }
     try {
+      final prefs = await SharedPreferences.getInstance();
+      _skippedVersionCode = prefs.getInt(_skippedVersionKey);
+      final lastCheckMs = prefs.getInt(_lastCheckKey);
+      if (lastCheckMs != null) {
+        _lastCheck = DateTime.fromMillisecondsSinceEpoch(lastCheckMs);
+      }
       installed = await _service.installedAppInfo();
       _abi = await _service.deviceAbi();
+      if (errorKind == UpdateError.versionInfoFailed) {
+        _clearError();
+        phase = UpdatePhase.idle;
+      }
     } catch (exception) {
-      error = '$exception';
+      installed = null;
+      errorKind = UpdateError.versionInfoFailed;
+      errorDetail = '$exception';
+      phase = UpdatePhase.error;
+      _initFuture = null;
     }
     _initialized = true;
     notifyListeners();
@@ -87,32 +101,49 @@ class UpdateController extends ChangeNotifier {
   Future<void> check({bool silent = false}) async {
     await init();
     if (_checking) return;
+    if (installed == null) {
+      if (!silent) {
+        errorKind = UpdateError.versionInfoFailed;
+        phase = UpdatePhase.error;
+        notifyListeners();
+      }
+      return;
+    }
+
     _checking = true;
     phase = UpdatePhase.checking;
-    error = null;
+    _clearError();
     notifyListeners();
 
     try {
       final result = await _service.fetchManifest();
       manifest = result;
-      await _saveLastCheck();
       final apk = result.apkForAbi(_abi ?? '');
-      if (apk == null || apk.versionCode <= currentVersionCode) {
+      if (apk == null) {
+        await _clearDownloadedApk();
+        errorKind = UpdateError.noApkForDevice;
+        phase = UpdatePhase.error;
+      } else if (apk.versionCode <= currentVersionCode) {
         phase = UpdatePhase.upToDate;
         await _clearDownloadedApk();
       } else if (apk.versionCode == _skippedVersionCode) {
         phase = UpdatePhase.upToDate;
+        await _clearDownloadedApk();
       } else {
+        await _clearDownloadedApk();
         phase = UpdatePhase.available;
       }
     } catch (exception) {
       if (silent) {
         phase = UpdatePhase.idle;
+        _clearError();
       } else {
-        error = '$exception';
+        errorKind = UpdateError.checkFailed;
+        errorDetail = '$exception';
         phase = UpdatePhase.error;
       }
     } finally {
+      await _saveLastCheck();
       _checking = false;
       notifyListeners();
     }
@@ -125,16 +156,19 @@ class UpdateController extends ChangeNotifier {
 
     final apk = current.apkForAbi(_abi ?? '');
     if (apk == null) {
-      error = 'No APK is published for this device (${_abi ?? 'unknown ABI'})';
+      errorKind = UpdateError.noApkForDevice;
+      errorDetail =
+          'No APK is published for this device (${_abi ?? 'unknown ABI'})';
       phase = UpdatePhase.error;
       notifyListeners();
       return;
     }
     _apk = apk;
+    downloadedPath = null;
 
     phase = UpdatePhase.downloading;
     progress = null;
-    error = null;
+    _clearError();
     notifyListeners();
 
     try {
@@ -147,8 +181,17 @@ class UpdateController extends ChangeNotifier {
       );
       downloadedPath = file.path;
       phase = UpdatePhase.ready;
+    } on ChecksumException catch (exception) {
+      _apk = null;
+      downloadedPath = null;
+      errorKind = UpdateError.checksumMismatch;
+      errorDetail = '$exception';
+      phase = UpdatePhase.error;
     } catch (exception) {
-      error = '$exception';
+      _apk = null;
+      downloadedPath = null;
+      errorKind = UpdateError.downloadFailed;
+      errorDetail = '$exception';
       phase = UpdatePhase.error;
     } finally {
       progress = null;
@@ -158,8 +201,14 @@ class UpdateController extends ChangeNotifier {
 
   Future<InstallOutcome> install() async {
     final path = downloadedPath;
-    if (path == null) return InstallOutcome.failed;
-    error = null;
+    if (path == null) {
+      errorKind = UpdateError.installFailed;
+      errorDetail = 'No downloaded APK';
+      phase = UpdatePhase.error;
+      notifyListeners();
+      return InstallOutcome.failed;
+    }
+    _clearError();
     notifyListeners();
 
     try {
@@ -169,7 +218,8 @@ class UpdateController extends ChangeNotifier {
       }
       return outcome;
     } catch (exception) {
-      error = '$exception';
+      errorKind = UpdateError.installFailed;
+      errorDetail = '$exception';
       phase = UpdatePhase.error;
       return InstallOutcome.failed;
     } finally {
@@ -186,18 +236,47 @@ class UpdateController extends ChangeNotifier {
     _skippedVersionCode = versionCode;
     final prefs = await SharedPreferences.getInstance();
     await prefs.setInt(_skippedVersionKey, versionCode);
+    await _clearDownloadedApk();
+    _clearError();
     phase = UpdatePhase.upToDate;
     notifyListeners();
   }
 
+  void _handleInstallResult(InstallResult result) {
+    if (result.success) return;
+    errorKind = UpdateError.installFailed;
+    errorDetail = result.message ?? 'Install status ${result.status}';
+    phase = UpdatePhase.error;
+    notifyListeners();
+  }
+
+  void _clearError() {
+    errorKind = UpdateError.none;
+    errorDetail = null;
+  }
+
   Future<void> _saveLastCheck() async {
     _lastCheck = DateTime.now();
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setInt(_lastCheckKey, _lastCheck!.millisecondsSinceEpoch);
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setInt(_lastCheckKey, _lastCheck!.millisecondsSinceEpoch);
+    } catch (_) {}
   }
 
   Future<void> _clearDownloadedApk() async {
+    final path = downloadedPath;
     downloadedPath = null;
     _apk = null;
+    if (path == null) return;
+    try {
+      final file = File(path);
+      if (file.existsSync()) await file.delete();
+    } catch (_) {}
+  }
+
+  @override
+  void dispose() {
+    _service.dispose();
+    super.dispose();
   }
 }

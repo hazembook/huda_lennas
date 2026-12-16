@@ -29,6 +29,7 @@ class MainActivity : AudioServiceActivity() {
     private val mainHandler = Handler(Looper.getMainLooper())
     private var pendingTreeResult: MethodChannel.Result? = null
     private var installResultReceiver: BroadcastReceiver? = null
+    private var mediaChannel: MethodChannel? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -57,8 +58,9 @@ class MainActivity : AudioServiceActivity() {
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
         val crashFile = File(filesDir, "last_crash.txt")
-        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "com.huda.reader/media")
-            .setMethodCallHandler { call, result ->
+        val channel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "com.huda.reader/media")
+        mediaChannel = channel
+        channel.setMethodCallHandler { call, result ->
                 when (call.method) {
                     "getDurationMs" -> {
                         val path = call.argument<String>("path")
@@ -323,6 +325,20 @@ class MainActivity : AudioServiceActivity() {
                         }
                     }
 
+                    "openUrl" -> {
+                        val url = call.argument<String>("url")
+                        if (url.isNullOrBlank()) {
+                            result.error("BAD_ARGS", "Missing URL", null)
+                            return@setMethodCallHandler
+                        }
+                        try {
+                            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+                            result.success(null)
+                        } catch (exception: Exception) {
+                            result.error("OPEN_URL_FAILED", exception.message, null)
+                        }
+                    }
+
                     "installApk" -> {
                         val path = call.argument<String>("path")
                         val expectedSha256 = call.argument<String>("sha256")
@@ -373,10 +389,21 @@ class MainActivity : AudioServiceActivity() {
                     PackageInstaller.STATUS_FAILURE,
                 )
                 val message = intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE)
-                if (status == PackageInstaller.STATUS_SUCCESS) {
+                val success = status == PackageInstaller.STATUS_SUCCESS
+                if (success) {
                     Log.i(TAG, "APK update installed")
                 } else {
                     Log.e(TAG, "APK update failed ($status): $message")
+                }
+                mainHandler.post {
+                    mediaChannel?.invokeMethod(
+                        "updateInstallResult",
+                        mapOf(
+                            "success" to success,
+                            "status" to status,
+                            "message" to message,
+                        ),
+                    )
                 }
             }
         }
@@ -418,32 +445,41 @@ class MainActivity : AudioServiceActivity() {
             setSize(file.length())
         }
         val sessionId = installer.createSession(params)
-        val session = installer.openSession(sessionId)
         try {
-            session.openWrite("huda-update.apk", 0, file.length()).use { output ->
-                file.inputStream().use { input -> input.copyTo(output) }
-                session.fsync(output)
-            }
-            val flags = PendingIntent.FLAG_UPDATE_CURRENT or
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                    PendingIntent.FLAG_MUTABLE
-                } else {
-                    0
+            val session = installer.openSession(sessionId)
+            try {
+                session.openWrite("huda-update.apk", 0, file.length()).use { output ->
+                    file.inputStream().use { input -> input.copyTo(output) }
+                    session.fsync(output)
                 }
-            val pendingIntent = PendingIntent.getBroadcast(
-                this,
-                0,
-                Intent(ACTION_INSTALL_RESULT).setPackage(packageName),
-                flags,
-            )
-            session.commit(pendingIntent.intentSender)
-        } finally {
-            session.close()
+                val flags = PendingIntent.FLAG_UPDATE_CURRENT or
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                        PendingIntent.FLAG_MUTABLE
+                    } else {
+                        0
+                    }
+                val pendingIntent = PendingIntent.getBroadcast(
+                    this,
+                    0,
+                    Intent(ACTION_INSTALL_RESULT).setPackage(packageName),
+                    flags,
+                )
+                session.commit(pendingIntent.intentSender)
+            } finally {
+                session.close()
+            }
+        } catch (exception: Exception) {
+            try {
+                installer.abandonSession(sessionId)
+            } catch (_: Exception) {
+            }
+            throw exception
         }
     }
 
     @Suppress("DEPRECATION")
-    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {        if (requestCode == REQUEST_OPEN_TREE) {
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        if (requestCode == REQUEST_OPEN_TREE) {
             val pending = pendingTreeResult
             pendingTreeResult = null
             if (resultCode != Activity.RESULT_OK || data?.data == null) {
@@ -831,6 +867,7 @@ class MainActivity : AudioServiceActivity() {
     }
 
     override fun onDestroy() {
+        mediaChannel = null
         installResultReceiver?.let {
             try {
                 unregisterReceiver(it)

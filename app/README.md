@@ -1,8 +1,9 @@
 # Huda Reader (Android)
 
-Offline audio-synced reader for the lectures of «هُدًى لِّلنَّاسِ». The app
-bundles the canonical text and word timings; the user imports or downloads the
-matching audio. No audio is bundled or uploaded.
+Offline audio-synced reader for the lectures of «هُدًى لِّلنَّاسِ» — official
+Telegram channel: [@huda_lennas](https://t.me/huda_lennas). The app bundles the
+canonical text and word timings; the user imports or downloads the matching
+audio. No audio is bundled or uploaded.
 
 ## Build
 
@@ -22,8 +23,11 @@ To build and publish a GitHub release (APKs + updater manifest):
 bash scripts/publish_apk.sh
 ```
 
-Bump `version` in `pubspec.yaml` first; the `+N` part is the Android
-`versionCode`. See [`../docs/UPDATES.md`](../docs/UPDATES.md).
+Bump `version` in `pubspec.yaml` first; both `versionName` and the `+N`
+`versionCode` must increase. Release builds require
+`app/android/key.properties` and the keystore it references; for a local
+debug-signed test build pass `-PhudaDebugSigning=true` to Gradle. See
+[`../docs/UPDATES.md`](../docs/UPDATES.md).
 
 ## Development
 
@@ -47,8 +51,8 @@ UI strings live in `lib/l10n/app_ar.arb`; edit the ARB file, not the generated
 - `lib/core/app_scope.dart` — shared controllers (`LibraryController`,
   `PlaybackController`, `AnnotationController`, `UpdateController`).
 - `lib/state/` — library/audio, playback, annotations, and updates.
-- `lib/services/` — SAF audio storage, downloading, playback handler, and the
-  update checker/installer.
+- `lib/services/` — SAF audio storage, downloading, playback handler, link
+  handling, and the update checker/installer.
 - `lib/models/` — catalog, timings, annotations, update manifest.
 - `lib/ui/home/` — library, import flow, update banner, episode cards.
 - `lib/ui/reader/` — reader, highlighting, playback controls.
