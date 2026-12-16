@@ -27,11 +27,13 @@ Official channel: [@huda_lennas](https://t.me/huda_lennas)
    size and SHA-256 are verified, and it is handed to Android's
    `PackageInstaller` session API. Stale downloaded APKs are deleted on checks
    and when the update is skipped.
-5. Android shows its normal install confirmation. The user may need to allow
+5. Android shows its normal install confirmation (the intent delivered with
+   `PackageInstaller.STATUS_PENDING_USER_ACTION`). The user may need to allow
    "install unknown apps" for this app once; the app links to that setting.
-   Install failures reported by the system are surfaced back to the app, and
-   failures map to localized Arabic messages (technical details stay out of
-   the UI).
+   Once confirmed, Android replaces the package and kills the old app process,
+   so the user reopens the app on the new version. Install failures reported
+   by the system are surfaced back to the app, and failures map to localized
+   Arabic messages (technical details stay out of the UI).
 
 No signing keys, tokens, or credentials are shipped in the app. The release
 URLs are public; the manifest hash and APK signature provide integrity.
@@ -43,16 +45,16 @@ URLs are public; the manifest hash and APK signature provide integrity.
 ```json
 {
   "schema": 1,
-  "versionCode": 3,
-  "versionName": "1.0.2",
+  "versionCode": 4,
+  "versionName": "1.0.3",
   "publishedAt": "2026-12-17T00:00:00Z",
   "notes": "إصلاحات وتحسينات.",
   "apks": {
     "arm64-v8a": {
-      "url": "https://github.com/hazembook/huda_lennas/releases/download/v1.0.2/huda-reader-arm64-v8a.apk",
+      "url": "https://github.com/hazembook/huda_lennas/releases/download/v1.0.3/huda-reader-arm64-v8a.apk",
       "sha256": "…",
       "size": 20789841,
-      "versionCode": 2003
+      "versionCode": 2004
     }
   }
 }

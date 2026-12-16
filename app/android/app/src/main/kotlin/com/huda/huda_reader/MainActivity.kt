@@ -389,21 +389,47 @@ class MainActivity : AudioServiceActivity() {
                     PackageInstaller.STATUS_FAILURE,
                 )
                 val message = intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE)
-                val success = status == PackageInstaller.STATUS_SUCCESS
-                if (success) {
-                    Log.i(TAG, "APK update installed")
-                } else {
-                    Log.e(TAG, "APK update failed ($status): $message")
-                }
-                mainHandler.post {
-                    mediaChannel?.invokeMethod(
-                        "updateInstallResult",
-                        mapOf(
-                            "success" to success,
-                            "status" to status,
-                            "message" to message,
-                        ),
-                    )
+                when (status) {
+                    PackageInstaller.STATUS_SUCCESS -> {
+                        Log.i(TAG, "APK update installed")
+                        notifyDartInstallResult(true, status, message)
+                    }
+
+                    PackageInstaller.STATUS_PENDING_USER_ACTION -> {
+                        val confirmationIntent = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                            intent.getParcelableExtra(Intent.EXTRA_INTENT, Intent::class.java)
+                        } else {
+                            @Suppress("DEPRECATION")
+                            intent.getParcelableExtra(Intent.EXTRA_INTENT)
+                        }
+                        if (confirmationIntent == null) {
+                            Log.e(TAG, "Installer confirmation intent is missing")
+                            notifyDartInstallResult(
+                                false,
+                                status,
+                                "Installer confirmation intent is missing",
+                            )
+                            return
+                        }
+                        mainHandler.post {
+                            try {
+                                confirmationIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                                startActivity(confirmationIntent)
+                            } catch (exception: Exception) {
+                                Log.e(TAG, "Unable to open installer confirmation", exception)
+                                notifyDartInstallResult(
+                                    false,
+                                    status,
+                                    exception.message ?: "Unable to open installer confirmation",
+                                )
+                            }
+                        }
+                    }
+
+                    else -> {
+                        Log.e(TAG, "APK update failed ($status): $message")
+                        notifyDartInstallResult(false, status, message)
+                    }
                 }
             }
         }
@@ -414,6 +440,19 @@ class MainActivity : AudioServiceActivity() {
         } else {
             @Suppress("DEPRECATION")
             registerReceiver(receiver, filter)
+        }
+    }
+
+    private fun notifyDartInstallResult(success: Boolean, status: Int, message: String?) {
+        mainHandler.post {
+            mediaChannel?.invokeMethod(
+                "updateInstallResult",
+                mapOf(
+                    "success" to success,
+                    "status" to status,
+                    "message" to message,
+                ),
+            )
         }
     }
 
