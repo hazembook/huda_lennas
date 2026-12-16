@@ -1,0 +1,64 @@
+# هُدًى لِّلنَّاسِ
+
+Tafsir of Al-Mufassal by Dr. Ahmed Abdel Moneim — a Typst book and an
+offline, audio-synced Android reader.
+
+- **Book:** `main.typ`, `template.typ`, `surahs/`, built with Typst.
+- **Android app:** `app/`, a Flutter reader that bundles the text and word
+  timings and plays audio imported or downloaded on the device.
+- **Audio alignment:** `sync/`, `scripts/align_youtube.py`, `scripts/build_app_assets.py`.
+
+## Build the book
+
+```bash
+bash build.sh
+```
+
+Outputs PDFs in `dist/`.
+
+## Build the Android app
+
+```bash
+bash scripts/build_apk.sh
+```
+
+The script generates `app/assets/` from `sync/`, builds split APKs for
+`arm64-v8a`, `armeabi-v7a`, and `x86_64`, writes them to `dist/`, and
+generates `dist/latest.json` for the in-app updater.
+
+## Publish an app release (in-app updates)
+
+1. Bump the app version in `app/pubspec.yaml`. The `+N` part is the Android
+   `versionCode` and must increase on every release:
+
+   ```yaml
+   version: 1.0.2+3
+   ```
+
+2. Optionally write release notes to `dist/release_notes.md`.
+3. Publish:
+
+   ```bash
+   bash scripts/publish_apk.sh
+   ```
+
+This builds the APKs, creates the GitHub release `v<versionName>`, uploads
+the APKs and `latest.json`, and marks it as the latest release. Installed
+apps check
+`https://github.com/hazembook/huda-lil-nas/releases/latest/download/latest.json`
+and offer the update in Settings or on the home screen.
+
+See [`docs/UPDATES.md`](docs/UPDATES.md) for the manifest format, signing
+requirements, and release checklist.
+
+## Signing
+
+Release builds read `app/android/key.properties` and the keystore it points
+to. Both are gitignored. **Back up the keystore and its passwords** — losing
+them means existing users cannot receive in-place updates.
+
+## Documentation
+
+- [`docs/AUDIO_SYNC.md`](docs/AUDIO_SYNC.md) — timing JSON, alignment, readers.
+- [`docs/REVIEW_GUIDE.md`](docs/REVIEW_GUIDE.md) — RAW/Typst fidelity review.
+- [`app/README.md`](app/README.md) — Flutter app development.

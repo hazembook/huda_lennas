@@ -3,8 +3,10 @@ import 'package:flutter/material.dart';
 import '../../core/app_scope.dart';
 import '../../core/palette.dart';
 import '../../l10n/app_localizations.dart';
+import '../../state/update_controller.dart';
 import '../home/widgets/episode_card.dart';
 import '../shared/audio_import_ui.dart';
+import '../shared/update_dialog.dart';
 
 class SettingsPage extends StatelessWidget {
   const SettingsPage({super.key});
@@ -16,11 +18,12 @@ class SettingsPage extends StatelessWidget {
     final library = scope.library;
     final playback = scope.playback;
     final annotations = scope.annotations;
+    final updates = scope.updates;
 
     return Scaffold(
       appBar: AppBar(title: Text(l10n.settingsTitle)),
       body: ListenableBuilder(
-        listenable: Listenable.merge([library, playback, annotations]),
+        listenable: Listenable.merge([library, playback, annotations, updates]),
         builder: (context, _) {
           final internal = library.internalCount;
           return ListView(
@@ -239,6 +242,62 @@ class SettingsPage extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 20),
+              _SectionTitle(l10n.updateSectionTitle),
+              Card(
+                child: Column(
+                  children: [
+                    ListTile(
+                      leading: const Icon(
+                        Icons.system_update_alt,
+                        color: accent,
+                      ),
+                      title: Text(l10n.updateSectionTitle),
+                      subtitle: Text(
+                        '${l10n.updateCurrentVersion(updates.currentVersion.isEmpty ? '—' : updates.currentVersion)}\n${_updateStatus(l10n, updates)}',
+                        style: const TextStyle(
+                          fontSize: 12,
+                          color: muted,
+                          height: 1.6,
+                        ),
+                      ),
+                      trailing: updates.phase == UpdatePhase.checking
+                          ? const SizedBox(
+                              width: 22,
+                              height: 22,
+                              child: CircularProgressIndicator(strokeWidth: 2),
+                            )
+                          : TextButton(
+                              onPressed:
+                                  updates.phase == UpdatePhase.downloading
+                                  ? null
+                                  : () => updates.check(),
+                              child: Text(l10n.updateCheck),
+                            ),
+                    ),
+                    if (updates.hasPendingUpdate) ...[
+                      const Divider(height: 1, color: line),
+                      ListTile(
+                        leading: const Icon(
+                          Icons.new_releases_outlined,
+                          color: accentDark,
+                        ),
+                        title: Text(l10n.updateAvailableTitle),
+                        subtitle: Text(
+                          l10n.updateAvailableBody(
+                            updates.manifest!.versionName,
+                          ),
+                          style: const TextStyle(fontSize: 12, color: muted),
+                        ),
+                        trailing: FilledButton(
+                          onPressed: () => showUpdateDialog(context, updates),
+                          child: Text(l10n.updateAction),
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+              const SizedBox(height: 20),
               _SectionTitle(l10n.settingsAboutSection),
               Card(
                 child: ListTile(
@@ -300,5 +359,23 @@ class _SectionTitle extends StatelessWidget {
         ),
       ),
     );
+  }
+}
+
+String _updateStatus(AppLocalizations l10n, UpdateController updates) {
+  switch (updates.phase) {
+    case UpdatePhase.checking:
+      return l10n.updateChecking;
+    case UpdatePhase.available:
+    case UpdatePhase.ready:
+      return l10n.updateAvailableBody(updates.manifest?.versionName ?? '');
+    case UpdatePhase.upToDate:
+      return l10n.updateUpToDate;
+    case UpdatePhase.error:
+      return l10n.updateFailed(updates.error ?? '');
+    case UpdatePhase.downloading:
+      return l10n.updateDownloading;
+    case UpdatePhase.idle:
+      return l10n.updateIdleHint;
   }
 }

@@ -1,7 +1,12 @@
 package com.huda.huda_reader
 
 import android.app.Activity
+import android.app.PendingIntent
+import android.content.BroadcastReceiver
+import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
+import android.content.pm.PackageInstaller
 import android.media.MediaMetadataRetriever
 import android.net.Uri
 import android.os.Build
@@ -9,11 +14,13 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.provider.DocumentsContract
+import android.provider.Settings
 import android.util.Log
 import com.ryanheise.audioservice.AudioServiceActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 import java.io.File
+import java.security.MessageDigest
 import java.util.ArrayDeque
 import java.util.concurrent.Executors
 
@@ -21,12 +28,14 @@ class MainActivity : AudioServiceActivity() {
     private val ioExecutor = Executors.newSingleThreadExecutor()
     private val mainHandler = Handler(Looper.getMainLooper())
     private var pendingTreeResult: MethodChannel.Result? = null
+    private var installResultReceiver: BroadcastReceiver? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         @Suppress("UNUSED_VARIABLE")
         val keepNotificationIcon = R.drawable.ic_notification
         installCrashHandler()
+        registerInstallResultReceiver()
     }
 
     private fun installCrashHandler() {
@@ -270,14 +279,171 @@ class MainActivity : AudioServiceActivity() {
                         result.success(null)
                     }
 
+                    "getInstalledAppInfo" -> {
+                        try {
+                            val info = packageManager.getPackageInfo(packageName, 0)
+                            val versionCode = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                                info.longVersionCode
+                            } else {
+                                @Suppress("DEPRECATION")
+                                info.versionCode.toLong()
+                            }
+                            result.success(
+                                mapOf(
+                                    "versionCode" to versionCode,
+                                    "versionName" to (info.versionName ?: ""),
+                                )
+                            )
+                        } catch (exception: Exception) {
+                            result.error("VERSION_FAILED", exception.message, null)
+                        }
+                    }
+
+                    "getDeviceAbi" -> {
+                        result.success(Build.SUPPORTED_ABIS.firstOrNull() ?: Build.CPU_ABI)
+                    }
+
+                    "canInstallPackages" -> {
+                        result.success(canInstallPackages())
+                    }
+
+                    "openInstallPermissionSettings" -> {
+                        try {
+                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                                startActivity(
+                                    Intent(
+                                        Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                                        Uri.parse("package:$packageName"),
+                                    )
+                                )
+                            }
+                            result.success(null)
+                        } catch (exception: Exception) {
+                            result.error("SETTINGS_FAILED", exception.message, null)
+                        }
+                    }
+
+                    "installApk" -> {
+                        val path = call.argument<String>("path")
+                        val expectedSha256 = call.argument<String>("sha256")
+                        if (path.isNullOrEmpty()) {
+                            result.error("BAD_ARGS", "Missing APK path", null)
+                            return@setMethodCallHandler
+                        }
+                        if (!canInstallPackages()) {
+                            result.error(
+                                "PERMISSION_REQUIRED",
+                                "Install permission required",
+                                null,
+                            )
+                            return@setMethodCallHandler
+                        }
+                        ioExecutor.execute {
+                            try {
+                                installApkFromPath(File(path), expectedSha256)
+                                mainHandler.post { result.success(true) }
+                            } catch (exception: Exception) {
+                                mainHandler.post {
+                                    result.error(
+                                        "INSTALL_FAILED",
+                                        exception.message,
+                                        null,
+                                    )
+                                }
+                            }
+                        }
+                    }
+
                     else -> result.notImplemented()
                 }
             }
     }
 
+    private fun canInstallPackages(): Boolean =
+        Build.VERSION.SDK_INT < Build.VERSION_CODES.O ||
+            packageManager.canRequestPackageInstalls()
+
+    private fun registerInstallResultReceiver() {
+        if (installResultReceiver != null) return
+        val receiver = object : BroadcastReceiver() {
+            override fun onReceive(context: Context?, intent: Intent?) {
+                if (intent?.action != ACTION_INSTALL_RESULT) return
+                val status = intent.getIntExtra(
+                    PackageInstaller.EXTRA_STATUS,
+                    PackageInstaller.STATUS_FAILURE,
+                )
+                val message = intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE)
+                if (status == PackageInstaller.STATUS_SUCCESS) {
+                    Log.i(TAG, "APK update installed")
+                } else {
+                    Log.e(TAG, "APK update failed ($status): $message")
+                }
+            }
+        }
+        installResultReceiver = receiver
+        val filter = IntentFilter(ACTION_INSTALL_RESULT)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            registerReceiver(receiver, filter, Context.RECEIVER_NOT_EXPORTED)
+        } else {
+            @Suppress("DEPRECATION")
+            registerReceiver(receiver, filter)
+        }
+    }
+
+    private fun installApkFromPath(file: File, expectedSha256: String?) {
+        if (!file.isFile || file.length() == 0L) {
+            throw IllegalStateException("APK file not found")
+        }
+        if (!expectedSha256.isNullOrBlank()) {
+            val digest = MessageDigest.getInstance("SHA-256")
+            file.inputStream().use { input ->
+                val buffer = ByteArray(64 * 1024)
+                while (true) {
+                    val read = input.read(buffer)
+                    if (read <= 0) break
+                    digest.update(buffer, 0, read)
+                }
+            }
+            val actual = digest.digest().joinToString("") { "%02x".format(it) }
+            if (!actual.equals(expectedSha256, ignoreCase = true)) {
+                throw SecurityException("APK checksum mismatch")
+            }
+        }
+
+        val installer = packageManager.packageInstaller
+        val params = PackageInstaller.SessionParams(
+            PackageInstaller.SessionParams.MODE_FULL_INSTALL,
+        ).apply {
+            setAppPackageName(packageName)
+            setSize(file.length())
+        }
+        val sessionId = installer.createSession(params)
+        val session = installer.openSession(sessionId)
+        try {
+            session.openWrite("huda-update.apk", 0, file.length()).use { output ->
+                file.inputStream().use { input -> input.copyTo(output) }
+                session.fsync(output)
+            }
+            val flags = PendingIntent.FLAG_UPDATE_CURRENT or
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                    PendingIntent.FLAG_MUTABLE
+                } else {
+                    0
+                }
+            val pendingIntent = PendingIntent.getBroadcast(
+                this,
+                0,
+                Intent(ACTION_INSTALL_RESULT).setPackage(packageName),
+                flags,
+            )
+            session.commit(pendingIntent.intentSender)
+        } finally {
+            session.close()
+        }
+    }
+
     @Suppress("DEPRECATION")
-    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
-        if (requestCode == REQUEST_OPEN_TREE) {
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {        if (requestCode == REQUEST_OPEN_TREE) {
             val pending = pendingTreeResult
             pendingTreeResult = null
             if (resultCode != Activity.RESULT_OK || data?.data == null) {
@@ -665,11 +831,20 @@ class MainActivity : AudioServiceActivity() {
     }
 
     override fun onDestroy() {
+        installResultReceiver?.let {
+            try {
+                unregisterReceiver(it)
+            } catch (_: Exception) {
+            }
+        }
+        installResultReceiver = null
         ioExecutor.shutdown()
         super.onDestroy()
     }
 
     companion object {
+        private const val TAG = "HudaReader"
+        private const val ACTION_INSTALL_RESULT = "com.huda.reader.INSTALL_RESULT"
         private const val REQUEST_OPEN_TREE = 4102
         private const val PREFS_NAME = "huda_saf_prefs"
         private const val KEY_APP_TREE = "app_tree_uri"

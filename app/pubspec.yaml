@@ -1,7 +1,7 @@
 name: huda_reader
 description: "Offline audio reader for هُدًى لِّلنَّاسِ."
 publish_to: 'none'
-version: 1.0.0+1
+version: 1.0.1+2
 
 environment:
   sdk: ^3.13.7
@@ -21,6 +21,7 @@ dependencies:
     sdk: flutter
   intl: ^0.20.3
   permission_handler: ^12.0.1
+  crypto: ^3.0.8
 
 dev_dependencies:
   flutter_test:

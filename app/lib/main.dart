@@ -12,6 +12,7 @@ import 'services/audio_handler.dart';
 import 'state/annotation_controller.dart';
 import 'state/library_controller.dart';
 import 'state/playback_controller.dart';
+import 'state/update_controller.dart';
 import 'ui/home/home_page.dart';
 
 const _mediaChannel = MethodChannel('com.huda.reader/media');
@@ -53,9 +54,16 @@ Future<void> main() async {
     artistName: strings.artistName,
   );
   await playback.loadSettings();
+  final updates = UpdateController();
+  unawaited(updates.autoCheck());
 
   runApp(
-    HudaApp(library: library, playback: playback, annotations: annotations),
+    HudaApp(
+      library: library,
+      playback: playback,
+      annotations: annotations,
+      updates: updates,
+    ),
   );
 }
 
@@ -65,11 +73,13 @@ class HudaApp extends StatelessWidget {
     required this.library,
     required this.playback,
     required this.annotations,
+    required this.updates,
   });
 
   final LibraryController library;
   final PlaybackController playback;
   final AnnotationController annotations;
+  final UpdateController updates;
 
   @override
   Widget build(BuildContext context) {
@@ -83,6 +93,7 @@ class HudaApp extends StatelessWidget {
       library: library,
       playback: playback,
       annotations: annotations,
+      updates: updates,
       child: MaterialApp(
         onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
         debugShowCheckedModeBanner: false,

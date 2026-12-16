@@ -77,8 +77,7 @@ abstract class AppLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
-  /// and GlobalWidgetsLocalizations.delegate.
+  /// GlobalMaterialLocalizations.delegates.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -86,9 +85,7 @@ abstract class AppLocalizations {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
         delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
+        ...GlobalMaterialLocalizations.delegates,
       ];
 
   /// A list of this localizations delegate's supported locales.
@@ -891,6 +888,150 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'تعذّر التحميل: {error}'**
   String downloadFailed(String error);
+
+  /// No description provided for @updateSectionTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحديثات التطبيق'**
+  String get updateSectionTitle;
+
+  /// No description provided for @updateCurrentVersion.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإصدار الحالي: {version}'**
+  String updateCurrentVersion(String version);
+
+  /// No description provided for @updateCheck.
+  ///
+  /// In ar, this message translates to:
+  /// **'التحقق من التحديثات'**
+  String get updateCheck;
+
+  /// No description provided for @updateChecking.
+  ///
+  /// In ar, this message translates to:
+  /// **'جارٍ التحقق من التحديثات...'**
+  String get updateChecking;
+
+  /// No description provided for @updateIdleHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحقق من وجود إصدار جديد للتطبيق.'**
+  String get updateIdleHint;
+
+  /// No description provided for @updateUpToDate.
+  ///
+  /// In ar, this message translates to:
+  /// **'أنت تستخدم أحدث إصدار.'**
+  String get updateUpToDate;
+
+  /// No description provided for @updateAvailableTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحديث متاح'**
+  String get updateAvailableTitle;
+
+  /// No description provided for @updateAvailableBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإصدار {version} متاح الآن.'**
+  String updateAvailableBody(String version);
+
+  /// No description provided for @updateNotes.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملاحظات الإصدار'**
+  String get updateNotes;
+
+  /// No description provided for @updateDownload.
+  ///
+  /// In ar, this message translates to:
+  /// **'تنزيل التحديث'**
+  String get updateDownload;
+
+  /// No description provided for @updateDownloading.
+  ///
+  /// In ar, this message translates to:
+  /// **'جارٍ تنزيل التحديث...'**
+  String get updateDownloading;
+
+  /// No description provided for @updatePercent.
+  ///
+  /// In ar, this message translates to:
+  /// **'جارٍ التنزيل... {percent}%'**
+  String updatePercent(int percent);
+
+  /// No description provided for @updateReady.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم تنزيل التحديث. اضغط على «تثبيت التحديث» لإكمال التثبيت.'**
+  String get updateReady;
+
+  /// No description provided for @updateInstall.
+  ///
+  /// In ar, this message translates to:
+  /// **'تثبيت التحديث'**
+  String get updateInstall;
+
+  /// No description provided for @updateInstallStarted.
+  ///
+  /// In ar, this message translates to:
+  /// **'أكمل التثبيت من نافذة النظام.'**
+  String get updateInstallStarted;
+
+  /// No description provided for @updatePermissionRequired.
+  ///
+  /// In ar, this message translates to:
+  /// **'يحتاج التطبيق إلى إذن تثبيت التطبيقات من هذا المصدر. افتح الإعدادات واسمح بذلك ثم أعد المحاولة.'**
+  String get updatePermissionRequired;
+
+  /// No description provided for @updatePermissionSettings.
+  ///
+  /// In ar, this message translates to:
+  /// **'فتح الإعدادات'**
+  String get updatePermissionSettings;
+
+  /// No description provided for @updateFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر التحديث: {error}'**
+  String updateFailed(String error);
+
+  /// No description provided for @updateSkip.
+  ///
+  /// In ar, this message translates to:
+  /// **'تخطي هذا الإصدار'**
+  String get updateSkip;
+
+  /// No description provided for @updateLater.
+  ///
+  /// In ar, this message translates to:
+  /// **'لاحقاً'**
+  String get updateLater;
+
+  /// No description provided for @updateAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحديث'**
+  String get updateAction;
+
+  /// No description provided for @updateBannerTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحديث متاح: {version}'**
+  String updateBannerTitle(String version);
+
+  /// No description provided for @updateBannerBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'اضغط لتنزيل الإصدار الجديد وتثبيته.'**
+  String get updateBannerBody;
+
+  /// No description provided for @updateNoApkForDevice.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يوجد ملف تحديث مناسب لهذا الجهاز.'**
+  String get updateNoApkForDevice;
 }
 
 class _AppLocalizationsDelegate

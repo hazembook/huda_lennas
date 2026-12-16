@@ -502,4 +502,88 @@ class AppLocalizationsAr extends AppLocalizations {
   String downloadFailed(String error) {
     return 'تعذّر التحميل: $error';
   }
+
+  @override
+  String get updateSectionTitle => 'تحديثات التطبيق';
+
+  @override
+  String updateCurrentVersion(String version) {
+    return 'الإصدار الحالي: $version';
+  }
+
+  @override
+  String get updateCheck => 'التحقق من التحديثات';
+
+  @override
+  String get updateChecking => 'جارٍ التحقق من التحديثات...';
+
+  @override
+  String get updateIdleHint => 'تحقق من وجود إصدار جديد للتطبيق.';
+
+  @override
+  String get updateUpToDate => 'أنت تستخدم أحدث إصدار.';
+
+  @override
+  String get updateAvailableTitle => 'تحديث متاح';
+
+  @override
+  String updateAvailableBody(String version) {
+    return 'الإصدار $version متاح الآن.';
+  }
+
+  @override
+  String get updateNotes => 'ملاحظات الإصدار';
+
+  @override
+  String get updateDownload => 'تنزيل التحديث';
+
+  @override
+  String get updateDownloading => 'جارٍ تنزيل التحديث...';
+
+  @override
+  String updatePercent(int percent) {
+    return 'جارٍ التنزيل... $percent%';
+  }
+
+  @override
+  String get updateReady =>
+      'تم تنزيل التحديث. اضغط على «تثبيت التحديث» لإكمال التثبيت.';
+
+  @override
+  String get updateInstall => 'تثبيت التحديث';
+
+  @override
+  String get updateInstallStarted => 'أكمل التثبيت من نافذة النظام.';
+
+  @override
+  String get updatePermissionRequired =>
+      'يحتاج التطبيق إلى إذن تثبيت التطبيقات من هذا المصدر. افتح الإعدادات واسمح بذلك ثم أعد المحاولة.';
+
+  @override
+  String get updatePermissionSettings => 'فتح الإعدادات';
+
+  @override
+  String updateFailed(String error) {
+    return 'تعذّر التحديث: $error';
+  }
+
+  @override
+  String get updateSkip => 'تخطي هذا الإصدار';
+
+  @override
+  String get updateLater => 'لاحقاً';
+
+  @override
+  String get updateAction => 'تحديث';
+
+  @override
+  String updateBannerTitle(String version) {
+    return 'تحديث متاح: $version';
+  }
+
+  @override
+  String get updateBannerBody => 'اضغط لتنزيل الإصدار الجديد وتثبيته.';
+
+  @override
+  String get updateNoApkForDevice => 'لا يوجد ملف تحديث مناسب لهذا الجهاز.';
 }

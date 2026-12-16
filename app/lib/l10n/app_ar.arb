@@ -387,5 +387,64 @@
         "type": "String"
       }
     }
-  }
+  },
+  "updateSectionTitle": "تحديثات التطبيق",
+  "updateCurrentVersion": "الإصدار الحالي: {version}",
+  "@updateCurrentVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updateCheck": "التحقق من التحديثات",
+  "updateChecking": "جارٍ التحقق من التحديثات...",
+  "updateIdleHint": "تحقق من وجود إصدار جديد للتطبيق.",
+  "updateUpToDate": "أنت تستخدم أحدث إصدار.",
+  "updateAvailableTitle": "تحديث متاح",
+  "updateAvailableBody": "الإصدار {version} متاح الآن.",
+  "@updateAvailableBody": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updateNotes": "ملاحظات الإصدار",
+  "updateDownload": "تنزيل التحديث",
+  "updateDownloading": "جارٍ تنزيل التحديث...",
+  "updatePercent": "جارٍ التنزيل... {percent}%",
+  "@updatePercent": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "updateReady": "تم تنزيل التحديث. اضغط على «تثبيت التحديث» لإكمال التثبيت.",
+  "updateInstall": "تثبيت التحديث",
+  "updateInstallStarted": "أكمل التثبيت من نافذة النظام.",
+  "updatePermissionRequired": "يحتاج التطبيق إلى إذن تثبيت التطبيقات من هذا المصدر. افتح الإعدادات واسمح بذلك ثم أعد المحاولة.",
+  "updatePermissionSettings": "فتح الإعدادات",
+  "updateFailed": "تعذّر التحديث: {error}",
+  "@updateFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "updateSkip": "تخطي هذا الإصدار",
+  "updateLater": "لاحقاً",
+  "updateAction": "تحديث",
+  "updateBannerTitle": "تحديث متاح: {version}",
+  "@updateBannerTitle": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updateBannerBody": "اضغط لتنزيل الإصدار الجديد وتثبيته.",
+  "updateNoApkForDevice": "لا يوجد ملف تحديث مناسب لهذا الجهاز."
 }

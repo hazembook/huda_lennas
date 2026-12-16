@@ -9,6 +9,7 @@ import '../notes/notes_page.dart';
 import '../reader/reader_page.dart';
 import '../settings/settings_page.dart';
 import '../shared/audio_import_ui.dart';
+import '../shared/update_dialog.dart';
 import 'widgets/episode_card.dart';
 
 enum _MissingAudioAction { cancel, download, pickFolder, pickFile }
@@ -233,6 +234,7 @@ class _HomePageState extends State<HomePage> {
   Widget build(BuildContext context) {
     final l10n = _l10n;
     final library = AppScope.of(context).library;
+    final updates = AppScope.of(context).updates;
     return Scaffold(
       appBar: AppBar(
         title: Column(
@@ -267,7 +269,7 @@ class _HomePageState extends State<HomePage> {
         ],
       ),
       body: ListenableBuilder(
-        listenable: library,
+        listenable: Listenable.merge([library, updates]),
         builder: (context, _) {
           if (library.loading) {
             return const Center(child: CircularProgressIndicator());
@@ -310,6 +312,28 @@ class _HomePageState extends State<HomePage> {
             child: ListView(
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
               children: [
+                if (updates.hasPendingUpdate) ...[
+                  Card(
+                    child: ListTile(
+                      leading: const Icon(
+                        Icons.system_update_alt,
+                        color: accent,
+                      ),
+                      title: Text(
+                        l10n.updateBannerTitle(updates.manifest!.versionName),
+                      ),
+                      subtitle: Text(
+                        l10n.updateBannerBody,
+                        style: const TextStyle(fontSize: 12, color: muted),
+                      ),
+                      trailing: FilledButton.tonal(
+                        onPressed: () => showUpdateDialog(context, updates),
+                        child: Text(l10n.updateAction),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                ],
                 if (readyCount < totalCount) ...[
                   IntroCard(ready: readyCount, total: totalCount),
                   if (library.audioFolder == null) ...[
