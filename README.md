@@ -36,7 +36,7 @@ generates `dist/latest.json` for the in-app updater.
    release tags are never overwritten:
 
    ```yaml
-   version: 1.0.3+4
+   version: 1.0.4+5
    ```
 
 2. Optionally write release notes to `dist/release_notes.md`.

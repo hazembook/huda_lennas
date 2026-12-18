@@ -181,6 +181,7 @@ void main() {
     await controller.download();
     expect(controller.phase, UpdatePhase.ready);
     expect(controller.downloadedPath, isNotNull);
+    expect(controller.downloadedBytes, 123);
 
     service.installOutcome = InstallOutcome.permissionRequired;
     final outcome = await controller.install();

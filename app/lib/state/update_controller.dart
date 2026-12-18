@@ -35,6 +35,8 @@ class UpdateController extends ChangeNotifier {
   UpdateError errorKind = UpdateError.none;
   String? errorDetail;
   double? progress;
+  int downloadedBytes = 0;
+  double? bytesPerSecond;
   String? downloadedPath;
 
   UpdateApk? _apk;
@@ -168,32 +170,49 @@ class UpdateController extends ChangeNotifier {
 
     phase = UpdatePhase.downloading;
     progress = null;
+    downloadedBytes = 0;
+    bytesPerSecond = null;
     _clearError();
     notifyListeners();
 
+    final stopwatch = Stopwatch()..start();
     try {
       final file = await _service.downloadApk(
         apk,
         onProgress: (value) {
           progress = value;
+          if (value != null && apk.size > 0) {
+            downloadedBytes = (value * apk.size).round().clamp(0, apk.size);
+            final seconds = stopwatch.elapsedMilliseconds / 1000;
+            if (seconds >= 0.2) {
+              bytesPerSecond = downloadedBytes / seconds;
+            }
+          }
           notifyListeners();
         },
       );
       downloadedPath = file.path;
+      downloadedBytes = apk.size;
+      bytesPerSecond = null;
       phase = UpdatePhase.ready;
     } on ChecksumException catch (exception) {
       _apk = null;
       downloadedPath = null;
+      downloadedBytes = 0;
+      bytesPerSecond = null;
       errorKind = UpdateError.checksumMismatch;
       errorDetail = '$exception';
       phase = UpdatePhase.error;
     } catch (exception) {
       _apk = null;
       downloadedPath = null;
+      downloadedBytes = 0;
+      bytesPerSecond = null;
       errorKind = UpdateError.downloadFailed;
       errorDetail = '$exception';
       phase = UpdatePhase.error;
     } finally {
+      stopwatch.stop();
       progress = null;
       notifyListeners();
     }
@@ -266,6 +285,8 @@ class UpdateController extends ChangeNotifier {
   Future<void> _clearDownloadedApk() async {
     final path = downloadedPath;
     downloadedPath = null;
+    downloadedBytes = 0;
+    bytesPerSecond = null;
     _apk = null;
     if (path == null) return;
     try {

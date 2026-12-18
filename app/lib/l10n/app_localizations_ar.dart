@@ -553,7 +553,66 @@ class AppLocalizationsAr extends AppLocalizations {
   String get updateInstall => 'تثبيت التحديث';
 
   @override
-  String get updateInstallStarted => 'أكمل التثبيت من نافذة النظام.';
+  String get updateInstallStarted =>
+      'أكمل التثبيت من نافذة أندرويد. سيُغلق التطبيق بعد التثبيت؛ أعد فتحه لاستخدام الإصدار الجديد.';
+
+  @override
+  String get updateDownloadingTitle => 'جارٍ تنزيل التحديث';
+
+  @override
+  String get updateReadyTitle => 'جاهز للتثبيت';
+
+  @override
+  String get updateErrorTitle => 'تعذّر إكمال التحديث';
+
+  @override
+  String updateVersionTransition(String current, String latest) {
+    return '$current → $latest';
+  }
+
+  @override
+  String updateDownloadHint(String size) {
+    return 'يتم تنزيل $size من GitHub، ثم يطلب منك أندرويد تثبيته.';
+  }
+
+  @override
+  String updateMegabytes(String value) {
+    return '$value ميجابايت';
+  }
+
+  @override
+  String updateKilobytes(String value) {
+    return '$value كيلوبايت';
+  }
+
+  @override
+  String updateProgressBytes(String downloaded, String total) {
+    return '$downloaded من $total';
+  }
+
+  @override
+  String updateSpeed(String speed) {
+    return '$speed في الثانية';
+  }
+
+  @override
+  String get updateVerified => 'تم التحقق';
+
+  @override
+  String get updateInThisUpdate => 'في هذا التحديث';
+
+  @override
+  String get updateHideNotes => 'إخفاء ملاحظات الإصدار';
+
+  @override
+  String get updateShowNotes => 'إظهار ملاحظات الإصدار';
+
+  @override
+  String get updateCloseToInstallHint =>
+      'بعد التثبيت سيُغلق أندرويد التطبيق تلقائيًا. أعد فتحه لاستخدام الإصدار الجديد.';
+
+  @override
+  String get updateHide => 'إخفاء';
 
   @override
   String get updatePermissionRequired =>

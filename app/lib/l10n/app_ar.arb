@@ -423,7 +423,70 @@
   },
   "updateReady": "تم تنزيل التحديث. اضغط على «تثبيت التحديث» لإكمال التثبيت.",
   "updateInstall": "تثبيت التحديث",
-  "updateInstallStarted": "أكمل التثبيت من نافذة النظام.",
+  "updateInstallStarted": "أكمل التثبيت من نافذة أندرويد. سيُغلق التطبيق بعد التثبيت؛ أعد فتحه لاستخدام الإصدار الجديد.",
+  "updateDownloadingTitle": "جارٍ تنزيل التحديث",
+  "updateReadyTitle": "جاهز للتثبيت",
+  "updateErrorTitle": "تعذّر إكمال التحديث",
+  "updateVersionTransition": "{current} → {latest}",
+  "@updateVersionTransition": {
+    "placeholders": {
+      "current": {
+        "type": "String"
+      },
+      "latest": {
+        "type": "String"
+      }
+    }
+  },
+  "updateDownloadHint": "يتم تنزيل {size} من GitHub، ثم يطلب منك أندرويد تثبيته.",
+  "@updateDownloadHint": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "updateMegabytes": "{value} ميجابايت",
+  "@updateMegabytes": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "updateKilobytes": "{value} كيلوبايت",
+  "@updateKilobytes": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "updateProgressBytes": "{downloaded} من {total}",
+  "@updateProgressBytes": {
+    "placeholders": {
+      "downloaded": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "updateSpeed": "{speed} في الثانية",
+  "@updateSpeed": {
+    "placeholders": {
+      "speed": {
+        "type": "String"
+      }
+    }
+  },
+  "updateVerified": "تم التحقق",
+  "updateInThisUpdate": "في هذا التحديث",
+  "updateHideNotes": "إخفاء ملاحظات الإصدار",
+  "updateShowNotes": "إظهار ملاحظات الإصدار",
+  "updateCloseToInstallHint": "بعد التثبيت سيُغلق أندرويد التطبيق تلقائيًا. أعد فتحه لاستخدام الإصدار الجديد.",
+  "updateHide": "إخفاء",
   "updatePermissionRequired": "يحتاج التطبيق إلى إذن تثبيت التطبيقات من هذا المصدر. افتح الإعدادات واسمح بذلك ثم أعد المحاولة.",
   "updatePermissionSettings": "فتح الإعدادات",
   "updateOpenSettingsFailed": "تعذّر فتح إعدادات التثبيت.",

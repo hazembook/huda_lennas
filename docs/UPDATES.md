@@ -45,16 +45,16 @@ URLs are public; the manifest hash and APK signature provide integrity.
 ```json
 {
   "schema": 1,
-  "versionCode": 4,
-  "versionName": "1.0.3",
+  "versionCode": 5,
+  "versionName": "1.0.4",
   "publishedAt": "2026-12-17T00:00:00Z",
   "notes": "إصلاحات وتحسينات.",
   "apks": {
     "arm64-v8a": {
-      "url": "https://github.com/hazembook/huda_lennas/releases/download/v1.0.3/huda-reader-arm64-v8a.apk",
+      "url": "https://github.com/hazembook/huda_lennas/releases/download/v1.0.4/huda-reader-arm64-v8a.apk",
       "sha256": "…",
       "size": 20789841,
-      "versionCode": 2004
+      "versionCode": 2005
     }
   }
 }

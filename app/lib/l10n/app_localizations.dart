@@ -976,8 +976,98 @@ abstract class AppLocalizations {
   /// No description provided for @updateInstallStarted.
   ///
   /// In ar, this message translates to:
-  /// **'أكمل التثبيت من نافذة النظام.'**
+  /// **'أكمل التثبيت من نافذة أندرويد. سيُغلق التطبيق بعد التثبيت؛ أعد فتحه لاستخدام الإصدار الجديد.'**
   String get updateInstallStarted;
+
+  /// No description provided for @updateDownloadingTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'جارٍ تنزيل التحديث'**
+  String get updateDownloadingTitle;
+
+  /// No description provided for @updateReadyTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'جاهز للتثبيت'**
+  String get updateReadyTitle;
+
+  /// No description provided for @updateErrorTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر إكمال التحديث'**
+  String get updateErrorTitle;
+
+  /// No description provided for @updateVersionTransition.
+  ///
+  /// In ar, this message translates to:
+  /// **'{current} → {latest}'**
+  String updateVersionTransition(String current, String latest);
+
+  /// No description provided for @updateDownloadHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'يتم تنزيل {size} من GitHub، ثم يطلب منك أندرويد تثبيته.'**
+  String updateDownloadHint(String size);
+
+  /// No description provided for @updateMegabytes.
+  ///
+  /// In ar, this message translates to:
+  /// **'{value} ميجابايت'**
+  String updateMegabytes(String value);
+
+  /// No description provided for @updateKilobytes.
+  ///
+  /// In ar, this message translates to:
+  /// **'{value} كيلوبايت'**
+  String updateKilobytes(String value);
+
+  /// No description provided for @updateProgressBytes.
+  ///
+  /// In ar, this message translates to:
+  /// **'{downloaded} من {total}'**
+  String updateProgressBytes(String downloaded, String total);
+
+  /// No description provided for @updateSpeed.
+  ///
+  /// In ar, this message translates to:
+  /// **'{speed} في الثانية'**
+  String updateSpeed(String speed);
+
+  /// No description provided for @updateVerified.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم التحقق'**
+  String get updateVerified;
+
+  /// No description provided for @updateInThisUpdate.
+  ///
+  /// In ar, this message translates to:
+  /// **'في هذا التحديث'**
+  String get updateInThisUpdate;
+
+  /// No description provided for @updateHideNotes.
+  ///
+  /// In ar, this message translates to:
+  /// **'إخفاء ملاحظات الإصدار'**
+  String get updateHideNotes;
+
+  /// No description provided for @updateShowNotes.
+  ///
+  /// In ar, this message translates to:
+  /// **'إظهار ملاحظات الإصدار'**
+  String get updateShowNotes;
+
+  /// No description provided for @updateCloseToInstallHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'بعد التثبيت سيُغلق أندرويد التطبيق تلقائيًا. أعد فتحه لاستخدام الإصدار الجديد.'**
+  String get updateCloseToInstallHint;
+
+  /// No description provided for @updateHide.
+  ///
+  /// In ar, this message translates to:
+  /// **'إخفاء'**
+  String get updateHide;
 
   /// No description provided for @updatePermissionRequired.
   ///
